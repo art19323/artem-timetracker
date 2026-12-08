@@ -1,4670 +1,9344 @@
 <!DOCTYPE html>
+
 <html lang="ru">
+
 <head>
+
   <meta charset="UTF-8" />
+
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
   <link rel="icon" href="favicon.ico" sizes="any" />
+
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+
   <title>Трекер времени и доходности проектов</title>
+
   <style>
+
     :root {
+
       --bg: #0f172a;
+
       --panel: #111827;
+
       --panel-2: #1f2937;
+
       --panel-3: #0b1220;
+
       --text: #e5e7eb;
+
       --muted: #94a3b8;
+
       --line: #334155;
+
       --accent: #38bdf8;
+
       --accent-2: #0ea5e9;
+
       --success: #22c55e;
+
       --danger: #ef4444;
+
       --warning: #f59e0b;
+
       --shadow: 0 12px 30px rgba(0,0,0,0.28);
+
       --radius: 16px;
+
       --radius-sm: 10px;
+
     }
+
+
 
     * { box-sizing: border-box; }
 
+
+
     body {
+
       margin: 0;
+
       font-family: Inter, Arial, sans-serif;
+
       background: linear-gradient(180deg, #020617, #0f172a 30%, #111827);
+
       color: var(--text);
+
       min-height: 100vh;
+
     }
+
+
 
     .container {
+
       width: min(1400px, calc(100% - 24px));
+
       margin: 20px auto 40px;
+
     }
+
+
 
     h1, h2, h3, h4, p { margin-top: 0; }
+
     small, .muted { color: var(--muted); }
 
+
+
     .topbar {
+
       display: flex;
+
       gap: 12px;
+
       align-items: center;
+
       justify-content: space-between;
+
       flex-wrap: wrap;
+
       margin-bottom: 16px;
+
     }
+
+
 
     .title-block h1 {
+
       margin-bottom: 6px;
+
       font-size: clamp(24px, 3vw, 34px);
+
     }
+
+
 
     .title-block p {
+
       margin: 0;
+
       color: var(--muted);
+
     }
+
+
 
     .panel {
+
       background: rgba(17, 24, 39, 0.92);
+
       border: 1px solid var(--line);
+
       border-radius: var(--radius);
+
       box-shadow: var(--shadow);
+
     }
+
+
 
     .section {
+
       padding: 16px;
+
     }
+
+
 
     .summary-grid {
+
       display: grid;
+
       grid-template-columns: repeat(8, 1fr);
+
       gap: 12px;
+
       margin-bottom: 16px;
+
     }
+
+
 
     .card {
+
       background: linear-gradient(180deg, rgba(31,41,55,0.9), rgba(15,23,42,0.95));
+
       border: 1px solid var(--line);
+
       border-radius: var(--radius);
+
       padding: 16px;
+
       min-height: 110px;
+
     }
+
+
 
     .card-label {
+
       color: var(--muted);
+
       font-size: 13px;
+
       margin-bottom: 10px;
+
     }
+
+
 
     .card-value {
+
       font-size: 24px;
+
       font-weight: 700;
+
       line-height: 1.2;
+
       word-break: break-word;
+
     }
+
+
 
     .card-sub {
+
       margin-top: 10px;
+
       font-size: 13px;
+
       color: var(--muted);
+
     }
+
+
 
     .controls {
+
       display: flex;
+
       flex-wrap: wrap;
+
       gap: 10px;
+
     }
+
+
 
     .btn, button {
+
       border: none;
+
       cursor: pointer;
+
       border-radius: 12px;
+
       padding: 10px 14px;
+
       font-weight: 600;
+
       transition: 0.2s ease;
+
       background: #1e293b;
+
       color: var(--text);
+
       border: 1px solid #334155;
+
     }
+
+
 
     .btn:hover, button:hover {
+
       transform: translateY(-1px);
+
       filter: brightness(1.06);
+
     }
+
+
 
     .btn-primary {
+
       background: linear-gradient(180deg, var(--accent), var(--accent-2));
+
       color: #001018;
+
       border: none;
+
     }
+
+
 
     .btn-danger {
+
       background: rgba(239, 68, 68, 0.15);
+
       color: #fecaca;
+
       border: 1px solid rgba(239, 68, 68, 0.35);
+
     }
+
+
 
     .btn-success {
+
       background: rgba(34, 197, 94, 0.16);
+
       color: #bbf7d0;
+
       border: 1px solid rgba(34, 197, 94, 0.35);
+
     }
+
+
 
     .btn-warning {
+
       background: rgba(245, 158, 11, 0.18);
+
       color: #fde68a;
+
       border: 1px solid rgba(245, 158, 11, 0.35);
+
     }
+
+
 
     .layout {
+
       display: grid;
+
       grid-template-columns: 360px 1fr;
+
       gap: 16px;
+
       align-items: start;
+
     }
+
+
 
     .sidebar,
+
     .main {
+
       min-width: 0;
+
     }
+
+
 
     .project-list {
+
       display: flex;
+
       flex-direction: column;
+
       gap: 10px;
+
       max-height: 55vh;
+
       overflow: auto;
+
       padding-right: 4px;
+
     }
+
+
 
     .project-item {
+
       padding: 14px;
+
       background: #0b1220;
+
       border: 1px solid var(--line);
+
       border-radius: 14px;
+
       cursor: pointer;
+
       transition: 0.2s ease;
+
     }
+
+
 
     .project-item:hover {
+
       border-color: #4b5563;
+
       transform: translateY(-1px);
+
     }
+
+
 
     .project-item.active {
+
       border-color: var(--accent);
+
       box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35) inset;
+
     }
+
+
 
     .project-header-row,
+
     .row-between {
+
       display: flex;
+
       justify-content: space-between;
+
       gap: 12px;
+
       align-items: flex-start;
+
     }
+
+
 
     .project-name {
+
       font-weight: 700;
+
       font-size: 16px;
+
       margin-bottom: 6px;
+
       word-break: break-word;
+
     }
+
+
 
     .pill {
+
       display: inline-flex;
+
       align-items: center;
+
       gap: 6px;
+
       padding: 4px 10px;
+
       border-radius: 999px;
+
       font-size: 12px;
+
       border: 1px solid var(--line);
+
       color: var(--muted);
+
       background: rgba(15,23,42,0.85);
+
       white-space: nowrap;
+
     }
+
+
 
     .status-active { color: #bfdbfe; border-color: rgba(59,130,246,0.35); }
+
     .status-paused { color: #fde68a; border-color: rgba(245,158,11,0.35); }
+
     .status-done { color: #bbf7d0; border-color: rgba(34,197,94,0.35); }
+
     .status-archived { color: #cbd5e1; border-color: rgba(148,163,184,0.35); }
 
+
+
     /* Теги работ: чипы в форме задачи, плашки в задачах и журнале, таблица по проекту */
+
     .tag-picker {
+
       margin-top: 10px;
+
       padding: 10px;
+
       border: 1px dashed var(--line);
+
       border-radius: var(--radius-sm);
+
       background: rgba(15, 23, 42, 0.5);
+
     }
+
+
 
     .tag-picker-title {
+
       font-size: 13px;
+
       color: var(--muted);
+
       margin-bottom: 8px;
+
     }
+
+
 
     .tag-chips {
+
       display: flex;
+
       flex-wrap: wrap;
+
       gap: 6px;
+
     }
+
+
 
     .tag-chip {
+
       border: 1px solid var(--line);
+
       background: #0b1220;
+
       color: var(--muted);
+
       border-radius: 999px;
+
       padding: 6px 12px;
+
       font-size: 13px;
+
       font-family: inherit;
+
       cursor: pointer;
+
     }
+
+
 
     .tag-chip.selected {
+
       border-color: var(--accent);
+
       color: #e0f2fe;
+
       background: rgba(56, 189, 248, 0.18);
+
     }
+
+
 
     .tag-add-row {
+
       display: flex;
+
       gap: 8px;
+
       margin-top: 8px;
+
     }
+
+
 
     .tag-inline {
+
       margin-top: 10px;
+
       padding-top: 10px;
+
       border-top: 1px dashed rgba(148, 163, 184, 0.3);
+
     }
+
+
 
     .tag-add-row input {
+
       flex: 1;
+
       min-width: 0;
+
     }
+
+
 
     .pill.tag-pill {
+
       color: #bae6fd;
+
       border-color: rgba(56, 189, 248, 0.45);
+
       background: rgba(56, 189, 248, 0.12);
+
     }
+
+
 
     .tag-table {
+
       display: grid;
+
       gap: 4px;
+
     }
+
+
 
     .tag-row {
+
       display: grid;
+
       grid-template-columns: minmax(0, 1fr) 100px 70px;
+
       gap: 10px;
+
       align-items: baseline;
+
       font-size: 13px;
+
       padding: 6px 0;
+
       border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+
     }
 
+
+
     .tag-row.head {
+
       font-size: 12px;
+
       color: var(--muted);
+
       border-bottom-color: rgba(148, 163, 184, 0.35);
+
     }
+
+
 
     .tag-row.head > .num { white-space: normal; line-height: 1.2; }
 
+
+
     .tag-row.total {
+
       font-weight: 600;
+
       border-bottom: none;
+
       border-top: 1px solid var(--line);
+
     }
+
+
 
     .tag-row.muted-row .tag-name { color: var(--muted); }
 
+
+
     .tag-row .num { text-align: right; white-space: nowrap; }
+
     .tag-name { color: #e2e8f0; overflow-wrap: anywhere; }
 
+
+
     @media (max-width: 760px) {
+
       .tag-add-row { flex-direction: column; }
+
       .tag-add-row .btn { width: 100%; }
+
       .tag-row { grid-template-columns: minmax(0, 1fr) 84px 58px; }
+
     }
+
+
 
     .good { color: var(--success); }
+
     .bad { color: var(--danger); }
+
     .warn { color: var(--warning); }
 
+
+
     .project-meta {
+
       display: grid;
+
       grid-template-columns: repeat(2, 1fr);
+
       gap: 8px;
+
       font-size: 13px;
+
       color: var(--muted);
+
       margin-top: 10px;
+
     }
+
+
 
     .detail-grid {
+
       display: grid;
+
       grid-template-columns: repeat(2, 1fr);
+
       gap: 12px;
+
       margin-bottom: 16px;
+
     }
+
+
 
     .metric-box {
+
       background: #0b1220;
+
       border: 1px solid var(--line);
+
       border-radius: 14px;
+
       padding: 14px;
+
     }
+
+
 
     .metric-box .label {
+
       font-size: 13px;
+
       color: var(--muted);
+
       margin-bottom: 8px;
+
     }
+
+
 
     .metric-box .value {
+
       font-size: 22px;
+
       font-weight: 700;
+
       line-height: 1.2;
+
     }
+
+
 
     .grid-two {
+
       display: grid;
+
       grid-template-columns: 1.1fr 0.9fr;
+
       gap: 16px;
+
       margin-top: 16px;
+
     }
+
+
 
     .box-title {
+
       display: flex;
+
       align-items: center;
+
       justify-content: space-between;
+
       gap: 12px;
+
       margin-bottom: 12px;
+
       flex-wrap: wrap;
+
     }
+
+
 
     .box-title h3 {
+
       margin: 0;
+
       font-size: 18px;
+
     }
+
+
 
     .box {
+
       background: #0b1220;
+
       border: 1px solid var(--line);
+
       border-radius: 16px;
+
       padding: 16px;
+
     }
+
+
 
     form {
+
       display: grid;
+
       gap: 12px;
+
     }
+
+
 
     .form-grid {
+
       display: grid;
+
       grid-template-columns: repeat(2, 1fr);
+
       gap: 12px;
+
     }
+
+
 
     .form-grid-3 {
+
       display: grid;
+
       grid-template-columns: repeat(3, 1fr);
+
       gap: 12px;
+
     }
+
+
 
     label {
+
       display: grid;
+
       gap: 6px;
+
       font-size: 14px;
+
       color: #dbeafe;
+
     }
+
+
 
     input, textarea, select {
+
       width: 100%;
+
       border-radius: 10px;
+
       border: 1px solid #334155;
+
       background: #111827;
+
       color: var(--text);
+
       padding: 10px 12px;
+
       font: inherit;
+
     }
+
+
 
     textarea {
+
       min-height: 92px;
+
       resize: vertical;
+
     }
+
+
 
     .tasks-list, .logs-list {
+
       display: grid;
+
       gap: 10px;
+
     }
+
+
 
     .task-item, .log-item, .calendar-entry {
+
       border: 1px solid var(--line);
+
       border-radius: 14px;
+
       padding: 12px;
+
       background: rgba(17, 24, 39, 0.8);
+
     }
+
+
 
     .log-item.is-editing,
+
     .task-item.is-editing {
+
       border-color: #6d2b5f;
+
       box-shadow: 0 0 0 2px rgba(109, 43, 95, 0.55);
+
     }
+
+
 
     .form-flash {
+
       animation: formFlash 1.7s ease-out;
+
     }
+
+
 
     @keyframes formFlash {
+
       0% { box-shadow: 0 0 0 3px rgba(109, 43, 95, 0.85); }
+
       100% { box-shadow: 0 0 0 0 rgba(109, 43, 95, 0); }
+
     }
+
+
 
     .task-top,
+
     .log-top {
+
       display: flex;
+
       justify-content: space-between;
+
       gap: 12px;
+
       align-items: flex-start;
+
       flex-wrap: wrap;
+
     }
+
+
 
     .task-title {
+
       font-weight: 700;
+
       font-size: 15px;
+
       margin-bottom: 6px;
+
     }
+
+
 
     .task-actions,
+
     .log-actions {
+
       display: flex;
+
       flex-wrap: wrap;
+
       gap: 8px;
+
     }
+
+
 
     .tiny {
+
       padding: 7px 10px;
+
       font-size: 12px;
+
       border-radius: 10px;
+
     }
+
+
 
     .task-meta,
+
     .log-meta {
+
       margin-top: 8px;
+
       color: var(--muted);
+
       font-size: 13px;
+
       display: flex;
+
       gap: 12px;
+
       flex-wrap: wrap;
+
     }
+
+
 
     .distribution {
+
       display: grid;
+
       gap: 12px;
+
     }
+
+
 
     .dist-row {
+
       display: grid;
+
       gap: 6px;
+
     }
+
+
 
     /* Заголовок этапа в распределении времени */
+
     .dist-stage {
+
       display: flex;
+
       justify-content: space-between;
+
       align-items: baseline;
+
       gap: 10px;
+
       margin-top: 8px;
+
       padding-bottom: 4px;
+
       border-bottom: 1px solid rgba(148, 163, 184, 0.35);
+
       font-size: 13px;
+
       font-weight: 600;
+
       color: #f8fafc;
+
     }
+
+
 
     .dist-stage-hours {
+
       color: #93c5fd;
+
       font-weight: 500;
+
       white-space: nowrap;
+
     }
+
+
 
     .dist-row-nested {
+
       padding-left: 14px;
+
     }
+
+
 
     /* полоса этапа: селектор из двух классов, иначе её перебивает .bar-fill ниже по файлу */
+
     .bar-fill.bar-fill-stage {
+
       background: linear-gradient(90deg, #a855f7, #38bdf8);
+
     }
+
+
 
     .dist-label {
+
       display: flex;
+
       justify-content: space-between;
+
       gap: 10px;
+
       font-size: 13px;
+
       color: #dbeafe;
+
     }
+
+
 
     .bar {
+
       width: 100%;
+
       height: 10px;
+
       background: #1f2937;
+
       border-radius: 999px;
+
       overflow: hidden;
+
       border: 1px solid #334155;
+
     }
+
+
 
     .bar-fill {
+
       height: 100%;
+
       background: linear-gradient(90deg, #22c55e, #38bdf8);
+
       width: 0%;
+
     }
+
+
 
     .empty {
+
       padding: 18px;
+
       text-align: center;
+
       border: 1px dashed var(--line);
+
       border-radius: 14px;
+
       color: var(--muted);
+
       background: rgba(15,23,42,0.55);
+
     }
+
+
 
     .inline-note {
+
       font-size: 13px;
+
       color: var(--muted);
+
       margin-top: -2px;
+
     }
+
+
 
     .inline-note.mobile-hint {
+
       display: none;
+
     }
+
+
 
     .duration-split { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
     .duration-split input { width: 100%; }
+
     .hidden {
+
       display: none !important;
+
     }
+
+
 
     .active-timer-badge {
+
       margin-top: 8px;
+
       display: inline-flex;
+
       padding: 6px 10px;
+
       border-radius: 999px;
+
       background: rgba(34, 197, 94, 0.14);
+
       border: 1px solid rgba(34, 197, 94, 0.35);
+
       color: #bbf7d0;
+
       font-size: 12px;
+
       gap: 6px;
+
       align-items: center;
+
     }
+
+
 
     .footer-note {
+
       margin-top: 16px;
+
       color: var(--muted);
+
       font-size: 13px;
+
       line-height: 1.5;
+
     }
+
+
 
     .calendar-nav {
+
       display: flex;
+
       gap: 10px;
+
       flex-wrap: wrap;
+
       align-items: center;
+
     }
+
+
 
     .calendar-period {
+
       color: #dbeafe;
+
       font-size: 14px;
+
       font-weight: 600;
+
     }
+
+
 
     .calendar-grid {
+
       display: grid;
+
       grid-template-columns: repeat(7, 1fr);
+
       gap: 12px;
+
     }
+
+
 
     .calendar-day {
+
       background: rgba(17, 24, 39, 0.78);
+
       border: 1px solid var(--line);
+
       border-radius: 16px;
+
       padding: 12px;
+
       min-height: 220px;
+
       display: flex;
+
       flex-direction: column;
+
       gap: 10px;
+
     }
+
+
 
     .calendar-day.today {
+
       border-color: var(--accent);
+
       box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25) inset;
+
     }
+
+
 
     .calendar-day-header {
+
       display: flex;
+
       justify-content: space-between;
+
       gap: 10px;
+
       align-items: flex-start;
+
       border-bottom: 1px solid rgba(51,65,85,0.75);
+
       padding-bottom: 10px;
+
     }
+
+
 
     .calendar-day-title {
+
       font-weight: 700;
+
       font-size: 15px;
+
       margin-bottom: 4px;
+
     }
+
+
 
     .calendar-day-date {
+
       color: var(--muted);
+
       font-size: 13px;
+
     }
+
+
 
     .calendar-day-hours {
+
       text-align: right;
+
       font-size: 14px;
+
       font-weight: 700;
+
       color: #dbeafe;
+
       white-space: nowrap;
+
     }
+
+
 
     .calendar-entries {
+
       display: grid;
+
       gap: 8px;
+
     }
+
+
 
     .calendar-entry {
+
       padding: 10px;
+
       border-radius: 12px;
+
       background: rgba(30, 41, 59, 0.72);
+
     }
+
+
 
     .calendar-entry-project {
+
       font-weight: 700;
+
       font-size: 13px;
+
       margin-bottom: 4px;
+
       color: #f8fafc;
+
     }
+
+
 
     .calendar-entry-task {
+
       color: #cbd5e1;
+
       font-size: 12px;
+
       margin-bottom: 6px;
+
     }
+
+
 
     .calendar-entry-meta {
+
       font-size: 12px;
+
       color: var(--muted);
+
       display: grid;
+
       gap: 3px;
+
     }
+
+
 
     .calendar-week-summary {
+
       display: flex;
+
       gap: 12px;
+
       flex-wrap: wrap;
+
       margin-bottom: 14px;
+
     }
+
+
 
     .calendar-week-pill {
+
       display: inline-flex;
+
       align-items: center;
+
       gap: 6px;
+
       padding: 8px 12px;
+
       border-radius: 999px;
+
       background: rgba(15,23,42,0.9);
+
       border: 1px solid var(--line);
+
       color: #dbeafe;
+
       font-size: 13px;
+
       font-weight: 600;
+
     }
+
+
 
     .quick-timer {
+
       display: flex;
+
       align-items: center;
+
       gap: 8px;
+
       background: rgba(17, 24, 39, 0.92);
+
       border: 1px solid var(--line);
+
       border-radius: 999px;
+
       padding: 6px 6px 6px 12px;
+
     }
+
+
 
     .quick-timer input[type="text"] {
+
       width: 190px;
+
       border-radius: 999px;
+
       padding: 7px 12px;
+
       font-size: 13px;
+
     }
+
+
 
     .quick-timer select {
+
       width: auto;
+
       max-width: 190px;
+
       border-radius: 999px;
+
       padding: 7px 10px;
+
       font-size: 13px;
+
     }
+
+
 
     .quick-clock {
+
       font-variant-numeric: tabular-nums;
+
       font-size: 20px;
+
       font-weight: 700;
+
       color: #dbeafe;
+
       min-width: 86px;
+
       text-align: right;
+
     }
+
+
 
     .quick-play {
+
       width: 42px;
+
       height: 42px;
+
       min-width: 42px;
+
       border-radius: 50%;
+
       background: #6d2b5f;
+
       border: 1px solid #8b3a78;
+
       color: #ffffff;
+
       font-size: 15px;
+
       padding: 0;
+
       display: inline-flex;
+
       align-items: center;
+
       justify-content: center;
+
     }
+
+
 
     .quick-pause {
+
       background: #1e293b;
+
       border-color: #475569;
+
       font-size: 14px;
+
       font-weight: 700;
+
       letter-spacing: -1px;
+
     }
+
+
 
     .quick-clock.paused {
+
       color: #fbbf24;
+
     }
+
+
 
     .quick-play.running {
+
       background: #9f1239;
+
       border-color: #e11d48;
+
     }
+
+
 
     input[type="checkbox"] {
+
       width: auto;
+
       min-width: 18px;
+
       height: 18px;
+
       accent-color: #38bdf8;
+
     }
+
+
 
     .check-row {
+
       display: flex;
+
       align-items: center;
+
       gap: 10px;
+
       font-size: 14px;
+
       color: #dbeafe;
+
       padding: 7px 10px;
+
       border: 1px solid var(--line);
+
       border-radius: 10px;
+
       background: #111827;
+
     }
+
+
 
     .stage-pills {
+
       display: flex;
+
       flex-wrap: wrap;
+
       gap: 6px;
+
       margin-top: 8px;
+
     }
+
+
 
     .stage-table {
+
       display: grid;
+
       gap: 8px;
+
     }
+
+
 
     .stage-row {
+
       display: grid;
+
       grid-template-columns:
+
         minmax(0, 1.5fr) minmax(0, 0.85fr) minmax(0, 0.95fr) minmax(0, 0.95fr)
+
         minmax(0, 0.95fr) minmax(0, 0.9fr) minmax(0, 1.2fr) minmax(0, 0.9fr) minmax(0, 1.0fr);
+
       gap: 9px;
+
       align-items: center;
+
       font-size: 13px;
+
     }
+
+
 
     .stage-row > .num {
+
       text-align: right;
+
       font-variant-numeric: tabular-nums;
+
       white-space: nowrap;
+
     }
 
+
+
     /* Заголовки могут не влезать в свою колонку — переносим их, а не сдвигаем сетку. */
+
     .stage-row.head > .num {
+
       white-space: normal;
+
       line-height: 1.2;
+
       overflow-wrap: break-word;
+
     }
+
+
 
     .stage-row .nw { white-space: nowrap; }
 
+
+
     .stage-row .stage-name {
+
       color: #dbeafe;
+
       font-weight: 600;
+
     }
+
+
 
     .stage-row.head {
+
       color: var(--muted);
+
       font-weight: 600;
+
       font-size: 12px;
+
       padding-bottom: 6px;
+
       border-bottom: 1px solid var(--line);
+
     }
+
+
 
     .stage-row.total {
+
       border-top: 1px solid var(--line);
+
       padding-top: 8px;
+
       font-weight: 700;
+
       color: #f8fafc;
+
     }
+
+
 
     @media (max-width: 760px) {
+
       .stage-table {
+
         overflow-x: auto;
+
         padding-bottom: 4px;
+
         -webkit-overflow-scrolling: touch;
+
       }
+
+
 
       .stage-row {
+
         grid-template-columns:
+
           minmax(0, 1.25fr) minmax(0, 0.8fr) minmax(0, 0.9fr) minmax(0, 0.95fr)
+
           minmax(0, 0.9fr) minmax(0, 0.9fr) minmax(0, 1.1fr) minmax(0, 0.9fr) minmax(0, 1.05fr);
+
         min-width:  840px;
+
         font-size: 12px;
+
       }
+
+
 
       .inline-note.mobile-hint {
+
         display: block;
+
       }
 
+
+
       .stage-row .hide-small {
+
         display: none;
+
       }
+
     }
+
+
+
 
 
     /* Расходы по датам: строки можно добавлять в любой день, сумма складывается в «Прямые расходы». */
+
     .expenses-block {
+
       margin: 4px 0 14px 0;
+
       padding: 12px;
+
       border: 1px solid var(--line);
+
       border-radius: 12px;
+
       background: var(--panel-3);
+
     }
 
+
+
     .expense-add-row {
+
       display: grid;
+
       grid-template-columns: 1fr 1fr;
+
       gap: 8px;
+
       align-items: center;
+
       margin-bottom: 10px;
+
     }
+
+
 
     .expense-add-row input { width: 100%; min-width: 0; }
 
+
+
     .expense-add-row #expenseComment,
+
     .expense-add-row #addExpenseBtn { grid-column: 1 / -1; }
 
+
+
     .expense-list {
+
       display: flex;
+
       flex-direction: column;
+
       gap: 6px;
+
     }
+
+
 
     .expense-item {
+
       display: grid;
+
       grid-template-columns: 92px 88px 1fr auto;
+
       gap: 8px;
+
       align-items: center;
+
       font-size: 13px;
+
       padding: 6px 10px;
+
       border: 1px solid var(--line);
+
       border-radius: 9px;
+
       background: var(--panel);
+
       color: #dbeafe;
+
     }
+
+
 
     .expense-item.head {
+
       background: transparent;
+
       border: 0;
+
       padding: 0 10px;
+
       font-size: 11px;
+
       text-transform: uppercase;
+
       letter-spacing: .04em;
+
       color: var(--muted);
+
     }
+
+
 
     .expense-item.total {
+
       border-style: dashed;
+
       font-weight: 700;
+
       color: #f8fafc;
+
     }
+
+
 
     .expense-amount {
+
       text-align: right;
+
       font-variant-numeric: tabular-nums;
+
       white-space: nowrap;
+
     }
 
+
+
     .expense-comment {
+
       color: var(--muted);
+
       overflow: hidden;
+
       text-overflow: ellipsis;
+
       white-space: nowrap;
+
     }
+
+
 
     #projectExpenses[readonly] { opacity: .75; cursor: default; }
 
+
+
     @media (max-width: 1280px) {
+
       .summary-grid {
+
         grid-template-columns: repeat(4, 1fr);
+
       }
+
     }
+
+
 
     @media (max-width: 1120px) {
+
       .layout {
+
         grid-template-columns: 1fr;
+
       }
+
       .grid-two {
+
         grid-template-columns: 1fr;
+
       }
+
       .calendar-grid {
+
         grid-template-columns: repeat(2, 1fr);
+
       }
+
     }
+
+
 
     @media (max-width: 760px) {
+
       .quick-timer {
+
         flex-wrap: wrap;
+
         row-gap: 8px;
+
       }
+
+
 
       .quick-timer select {
+
         max-width: 148px;
+
       }
+
+
 
       #quickTagSelect {
+
         max-width: 132px;
+
       }
+
+
 
       .quick-clock {
+
         font-size: 17px;
+
         min-width: 72px;
+
       }
+
+
 
       .summary-grid,
+
       .detail-grid,
+
       .form-grid,
+
       .form-grid-3,
+
       .calendar-grid {
+
         grid-template-columns: 1fr;
+
       }
+
+
 
       .container {
+
         width: min(100% - 16px, 1400px);
+
         margin-top: 12px;
+
       }
+
+
 
       .section {
+
         padding: 14px;
+
       }
+
+
 
       .card-value {
+
         font-size: 22px;
+
       }
+
+
 
       .project-meta {
+
         grid-template-columns: 1fr;
+
       }
+
+
 
       .calendar-day {
+
         min-height: auto;
+
       }
+
+
 
       .expense-item {
+
         display: flex;
+
         flex-wrap: wrap;
+
         align-items: center;
+
         gap: 4px 10px;
+
         font-size: 12px;
+
       }
+
+
 
       .expense-item .expense-date {
+
         font-weight: 700;
+
       }
+
+
 
       .expense-item .expense-amount {
+
         margin-left: auto;
+
       }
+
+
 
       .expense-item .expense-comment {
+
         flex: 1 1 100%;
+
         order: 3;
+
         white-space: normal;
+
       }
+
+
 
       .expense-item button {
+
         order: 2;
+
       }
+
+
 
       .expense-item.head {
+
         display: none;
+
       }
+
     }
+
   </style>
+
 </head>
+
 <body>
+
   <div class="container">
+
     <div class="topbar">
+
       <div class="title-block">
+
         <h1>Трекер времени и доходности проектов</h1>
+
         <p>Учет времени, задач и реальной доходности проектов в USD</p>
+
       </div>
+
       <div class="controls">
+
         <button class="btn" id="exportJsonBtn">Экспорт JSON</button>
+
         <button class="btn" id="importJsonBtn">Импорт JSON</button>
+
         <button class="btn" id="exportCsvBtn">Экспорт CSV</button>
+
         <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden" />
 
+
+
         <div class="quick-timer">
+
           <select id="quickProjectSelect" title="Проект"></select>
+
           <select id="quickTaskSelect" title="Задача"></select>
+
           <input id="quickNewTaskInput" type="text" class="hidden" placeholder="Название задачи, Enter" maxlength="140" />
+
           <select id="quickStageSelect" title="Этап работ"></select>
+
           <select id="quickTagSelect" title="Теги задачи"></select>
+
           <input id="quickNewTagInput" type="text" class="hidden" placeholder="Новый тег, Enter" maxlength="30" />
+
           <div class="quick-clock" id="quickClock">0:00:00</div>
+
           <button class="quick-play quick-pause hidden" id="quickPauseBtn" type="button" title="Пауза">II</button>
+
           <button class="quick-play" id="quickTimerBtn" type="button" title="Запустить таймер">▶</button>
+
         </div>
+
       </div>
+
     </div>
+
+
 
     <div class="summary-grid" id="summaryGrid">
+
       <div class="card">
+
         <div class="card-label">Целевая ставка</div>
+
         <div class="card-value" id="summaryTargetRate">$15/час</div>
+
         <select id="targetRateSelect" title="Ставка за час" style="margin-top: 8px;">
+
           <option value="10">$10 / час</option>
+
           <option value="15" selected>$15 / час</option>
+
           <option value="20">$20 / час</option>
+
         </select>
+
         <div class="card-sub">По ней считаются бюджет часов и реальная стоимость</div>
-      </div>
-      <div class="card">
-        <div class="card-label">Проекты</div>
-        <div class="card-value" id="summaryProjectsCount">0</div>
-        <div class="card-sub" id="summaryProjectsSub">Активных: 0</div>
-      </div>
-      <div class="card">
-        <div class="card-label">Доход после расходов</div>
-        <div class="card-value" id="summaryNetIncome">$0.00</div>
-        <div class="card-sub" id="summaryNetIncomeSub">Только завершённые проекты</div>
-      </div>
-      <div class="card">
-        <div class="card-label">Средний факт за м² (завершённые)</div>
-        <div class="card-value" id="summaryFactPerM2">Нет данных</div>
-        <div class="card-sub" id="summaryFactPerM2Sub">Цена проекта ÷ площадь</div>
+
       </div>
 
       <div class="card">
+
+        <div class="card-label">Проекты</div>
+
+        <div class="card-value" id="summaryProjectsCount">0</div>
+
+        <div class="card-sub" id="summaryProjectsSub">Активных: 0</div>
+
+      </div>
+
+      <div class="card">
+
+        <div class="card-label">Доход после расходов</div>
+
+        <div class="card-value" id="summaryNetIncome">$0.00</div>
+
+        <div class="card-sub" id="summaryNetIncomeSub">Только завершённые проекты</div>
+
+      </div>
+
+      <div class="card">
+
+        <div class="card-label">Средний факт за м² (завершённые)</div>
+
+        <div class="card-value" id="summaryFactPerM2">Нет данных</div>
+
+        <div class="card-sub" id="summaryFactPerM2Sub">Цена проекта ÷ площадь</div>
+
+      </div>
+
+
+
+      <div class="card">
+
         <div class="card-label">Средняя эффективная ставка</div>
+
         <div class="card-value" id="summaryEffectiveRate">Нет данных</div>
+
         <div class="card-sub" id="summaryEffectiveRateSub">Считается только по завершённым проектам</div>
+
       </div>
+
       <div class="card">
+
         <div class="card-label">Активный таймер</div>
+
         <div class="card-value" id="summaryActiveTimer">Нет</div>
+
         <div class="card-sub" id="summaryActiveTimerSub">Сейчас ничего не отслеживается</div>
+
       </div>
+
       <div class="card">
+
         <div class="card-label">Среднее часов за неделю</div>
+
         <div class="card-value" id="summaryWeekHours">0.00</div>
+
         <div class="card-sub" id="summaryWeekHoursSub">По прошедшим неделям с данными</div>
+
       </div>
+
       <div class="card">
+
         <div class="card-label">Среднее за рабочий день</div>
+
         <div class="card-value" id="summaryWeekAvg">0.00</div>
+
         <div class="card-sub" id="summaryWeekAvgSub">Часы недели ÷ 5</div>
+
       </div>
+
     </div>
+
+
 
     <div class="panel section" style="margin-bottom: 16px;">
+
       <div class="box-title">
+
         <h3>Календарь недели</h3>
+
         <div class="calendar-nav">
+
           <button class="btn tiny" id="prevWeekBtn" type="button">← Предыдущая неделя</button>
+
           <button class="btn tiny" id="currentWeekBtn" type="button">Текущая неделя</button>
+
           <button class="btn tiny" id="nextWeekBtn" type="button">Следующая неделя →</button>
+
           <span class="calendar-period" id="calendarPeriodLabel">—</span>
+
         </div>
+
       </div>
 
+
+
       <div class="calendar-week-summary" id="calendarWeekSummary"></div>
+
       <div class="calendar-grid" id="calendarGrid"></div>
+
     </div>
 
+
+
     <div class="layout">
+
       <aside class="sidebar panel section">
+
         <div class="box-title">
+
           <h3>Список проектов</h3>
+
           <span class="muted" id="projectListCount">0</span>
+
         </div>
+
         <div class="project-list" id="projectList"></div>
+
         <button class="btn btn-primary" id="newProjectBtn" type="button" style="width:100%; margin:10px 0 0;">+ Новый проект</button>
 
 
 
+
+
+
+
         <div class="box" style="margin: 16px 0;">
+
           <div class="box-title">
+
             <h3 id="projectFormTitle">Новый проект</h3>
+
             <button class="btn tiny" id="resetProjectFormBtn" type="button">Сбросить</button>
+
           </div>
+
           <form id="projectForm">
+
             <input type="hidden" id="projectId" />
+
             <label>
+
               Название проекта
+
               <input id="projectName" type="text" required maxlength="120" />
+
             </label>
+
+
 
             <div class="form-grid-3">
+
               <label>
+
                 Стоимость проекта, USD
+
                 <input id="projectPrice" type="number" min="0" step="0.01" value="0" required />
+
               </label>
+
               <label>
+
                 Прямые расходы, USD
+
                 <input id="projectExpenses" type="number" min="0" step="0.01" value="0" required />
+
               </label>
+
               <label>
+
                 Площадь, м²
+
                 <input id="projectArea" type="number" min="0" step="0.1" placeholder="например 56" />
+
               </label>
+
             </div>
+
+
 
             <div class="expenses-block" id="expensesBlock">
+
               <div class="inline-note" style="margin-bottom: 8px;">
+
                 Расходы по датам: материалы, печать, такси, подрядчики — вписывать можно в любой день.
+
                 Сумма сама складывается в «Прямые расходы».
+
               </div>
+
               <div class="expense-add-row">
+
                 <input id="expenseDate" type="date" title="Дата расхода" />
+
                 <input id="expenseAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="сумма, $" />
+
                 <input id="expenseComment" type="text" maxlength="120" placeholder="на что (необязательно)" />
+
                 <button class="btn tiny btn-primary" type="button" id="addExpenseBtn">+ Расход</button>
+
               </div>
+
               <div class="expense-list" id="expenseList"></div>
+
             </div>
 
+
+
             <label>
+
               Этап для записей без задачи
+
               <select id="projectFallbackStage">
+
                 <option value="">Не задан</option>
+
                 ${PROJECT_STAGES.map(stage => `<option value="${stage.id}">${escapeHtml(stage.title)}</option>`).join('')}
+
               </select>
+
             </label>
+
             <div class="inline-note">Записи времени по этому проекту без задачи и без своего этапа будут считаться этим этапом.</div>
 
+
+
             <label>
+
               Статус
+
               <select id="projectStatus">
+
                 <option value="active">Активный</option>
+
                 <option value="paused">Пауза</option>
+
                 <option value="done">Завершен</option>
+
                 <option value="archived">Архив</option>
+
               </select>
+
             </label>
+
+
 
             <div>
+
               <div class="inline-note" style="margin-bottom: 8px;">Состав работ — отметь этапы и цену за м² по каждому</div>
+
               <label class="check-row">
+
                 <input type="checkbox" id="stagePlan" />
+
                 <span style="flex: 1;">1 этап — планировка</span>
+
                 <input type="number" id="stageRatePlan" min="0" step="0.0001" placeholder="$/м²" style="width: 104px;" title="Цена за м² по этапу" />
+
               </label>
 
+
+
               <label class="check-row">
+
                 <input type="checkbox" id="stageViz" />
+
                 <span style="flex: 1;">2 этап — визуализация</span>
+
                 <input type="number" id="stageRateViz" min="0" step="0.0001" placeholder="$/м²" style="width: 104px;" title="Цена за м² по этапу" />
+
               </label>
 
+
+
               <label class="check-row">
+
                 <input type="checkbox" id="stageDrawings" />
+
                 <span style="flex: 1;">3 этап — чертежи</span>
+
                 <input type="number" id="stageRateDrawings" min="0" step="0.0001" placeholder="$/м²" style="width: 104px;" title="Цена за м² по этапу" />
+
               </label>
 
+
+
               <label class="check-row">
+
                 <input type="checkbox" id="stageRazvertki" />
+
                 <span style="flex: 1;">4 этап — развёртки</span>
+
                 <input type="number" id="stageRateRazvertki" min="0" step="0.0001" placeholder="$/м²" style="width: 104px;" title="Цена за м² по этапу" />
+
               </label>
 
+
+
               <label class="check-row">
+
                 <input type="checkbox" id="stageSpecs" />
+
                 <span style="flex: 1;">5 этап — спецификации</span>
+
                 <input type="number" id="stageRateSpecs" min="0" step="0.0001" placeholder="$/м²" style="width: 104px;" title="Цена за м² по этапу" />
+
               </label>
 
+
+
               <label class="check-row">
+
                 <input type="checkbox" id="stageFurniture" />
+
                 <span style="flex: 1;">6 этап — заказные позиции мебели</span>
+
                 <input type="number" id="stageRateFurniture" min="0" step="0.0001" placeholder="$/м²" style="width: 104px;" title="Цена за м² по этапу" />
+
               </label>
+
             </div>
+
+
 
             <label>
+
               Описание
+
               <textarea id="projectDescription" placeholder="Краткое описание проекта"></textarea>
+
             </label>
 
+
+
             <div class="controls">
+
               <button class="btn btn-primary" type="submit" id="saveProjectBtn">Сохранить проект</button>
+
             </div>
+
           </form>
+
         </div>
+
+
 
 <div class="box" style="margin-bottom: 16px;">
+
           <div class="box-title">
+
             <h3>Синхронизация</h3>
+
             <span class="pill" id="syncStatusPill">Не подключена</span>
+
           </div>
+
           <label>
+
             Токен GitHub (право gist)
+
             <input id="syncTokenInput" type="password" placeholder="github_pat_…" autocomplete="off" />
+
           </label>
+
           <div style="height: 10px;"></div>
+
           <label>
+
             ID гиста с данными
+
             <input id="syncGistInput" type="text" />
+
           </label>
+
           <div class="inline-note" id="syncStatusNote">
+
             Токен GitHub хранится только в этом браузере и не попадает в файл страницы. Право токена — gist.
+
           </div>
+
           <div style="height: 12px;"></div>
+
           <div class="controls">
+
             <button class="btn btn-primary" id="syncConnectBtn" type="button">Подключить / синхронизировать</button>
+
           </div>
+
           <div style="height: 8px;"></div>
+
           <div class="controls">
+
             <button class="btn tiny" id="syncPullBtn" type="button">Взять из облака</button>
+
             <button class="btn tiny" id="syncPushBtn" type="button">Отправить в облако</button>
+
             <button class="btn tiny btn-danger" id="syncDisconnectBtn" type="button">Отключить</button>
+
           </div>
+
         </div>
+
       </aside>
 
+
+
       <main class="main panel section">
+
         <div id="projectDetailsContainer">
+
           <div class="empty">
+
             Выберите проект слева или создайте новый, чтобы увидеть задачи, расчеты и журнал времени.
+
           </div>
+
         </div>
+
       </main>
+
     </div>
+
   </div>
 
+
+
   <script>
+
     const STORAGE_KEY = 'freelanceProjectTracker_v2_calendar';
 
+
+
     // Этапы — его собственная нумерация; в разных проектах разный состав работ.
+
     const PROJECT_STAGES = [
+
       { id: 'plan', title: '1 · Планировка' },
+
       { id: 'viz', title: '2 · Визуализация' },
+
       { id: 'drawings', title: '3 · Чертежи' },
+
       { id: 'razvertki', title: '4 · Развёртки' },
+
       { id: 'specs', title: '5 · Спецификации' },
+
       { id: 'furniture', title: '6 · Заказные позиции мебели' }
+
     ];
 
+
+
     // Старое объединение 'layouts' → 'drawings' оставлено для уже сохранённых данных.
+
     // Новые этапы развёрток и спецификаций имеют свои id (razvertki, specs) и не конфликтуют с ним.
+
     const STAGE_ALIASES = { layouts: 'drawings' };
 
+
+
     // Теги работ: по ним видно, сколько времени уходит на электрику, отделку и т.д.
+
     // Набор можно расширять своими тегами — они лежат в settings.tagOptions.
+
     const TAG_PRESETS = ['Электрика', 'Планировка', 'Отделка', 'Сантехника'];
+
     const TAG_MAX_LENGTH = 30;
 
+
+
     function normalizeTag(value) {
+
       return String(value ?? '').trim().replace(/\s+/g, ' ').slice(0, TAG_MAX_LENGTH);
+
     }
+
+
 
     function getTagOptions() {
-      const custom = Array.isArray(state.settings.tagOptions) ? state.settings.tagOptions : [];
-      const list = [...TAG_PRESETS, ...custom.map(normalizeTag).filter(Boolean)];
-      return [...new Set(list)];
+      // Теги общие для ВСЕХ проектов: пресеты + свои теги из настроек + все теги,
+      // которые уже проставлены на задачах любого проекта. Поэтому в новом проекте
+      // сразу видно всё, что заводили раньше.
+      const groups = [
+        TAG_PRESETS,
+        Array.isArray(state.settings.tagOptions) ? state.settings.tagOptions : [],
+        (Array.isArray(state.tasks) ? state.tasks : []).reduce((acc, task) => acc.concat(getTaskTags(task)), [])
+      ];
+      const presetKeys = TAG_PRESETS.map(item => item.toLowerCase());
+      const seen = new Map();
+      groups.forEach(group => {
+        (group || []).forEach(raw => {
+          const tag = normalizeTag(raw);
+          if (!tag) return;
+          const key = tag.toLowerCase();
+          if (!seen.has(key)) seen.set(key, tag);
+        });
+      });
+      return [...seen.values()].sort((a, b) => {
+        const ai = presetKeys.indexOf(a.toLowerCase());
+        const bi = presetKeys.indexOf(b.toLowerCase());
+        if (ai !== -1 && bi !== -1) return ai - bi;
+        if (ai !== -1) return -1;
+        if (bi !== -1) return 1;
+        return a.localeCompare(b, 'ru');
+      });
     }
+
+    // Один и тот же тег в разном регистре («электрика» / «Электрика») — не два тега.
+    function canonicalTag(value) {
+      const clean = normalizeTag(value);
+      if (!clean) return '';
+      const key = clean.toLowerCase();
+      return getTagOptions().find(item => item.toLowerCase() === key) || clean;
+    }
+
+    // Свой тег вводится в трёх местах (форма задачи, карточка задачи, таймер в шапке).
+    // Все три пополняют ОДИН общий список settings.tagOptions — он общий для всех проектов.
+    function registerTag(value) {
+      const tag = canonicalTag(value);
+      if (!tag) return '';
+      const list = Array.isArray(state.settings.tagOptions) ? state.settings.tagOptions : [];
+      if (!list.includes(tag)) {
+        state.settings.tagOptions = [...list, tag].slice(0, 80);
+        saveState();
+      }
+      return tag;
+    }
+
+
 
     function getTaskTags(task) {
+
       if (!task || !Array.isArray(task.tags)) return [];
+
       return task.tags.map(normalizeTag).filter(Boolean);
+
     }
+
+
 
     function buildTagPillsHtml(tags) {
+
       const list = Array.isArray(tags) ? tags : [];
+
       return list.map(tag => `<span class="pill tag-pill">${escapeHtml(tag)}</span>`).join(' ');
+
     }
+
+
 
     // Чипы в форме задачи: клик по чипу включает/выключает тег.
+
     function renderTaskTagChips(selected) {
+
       const box = document.getElementById('taskTagChips');
+
       if (!box) return;
-      const chosen = (Array.isArray(selected) ? selected : []).map(normalizeTag);
+
+      const chosen = (Array.isArray(selected) ? selected : []).map(item => normalizeTag(item).toLowerCase());
       box.innerHTML = getTagOptions().map(tag => {
-        const on = chosen.includes(tag);
+        const on = chosen.includes(tag.toLowerCase());
+
         return `<button type="button" class="tag-chip${on ? ' selected' : ''}" data-tag="${escapeHtml(tag)}" aria-pressed="${on ? 'true' : 'false'}">${escapeHtml(tag)}</button>`;
+
       }).join('');
+
     }
 
+
+
     // Теги прямо в карточке задачи: открыл, потыкал чипы — сохранилось сразу,
+
     // без похода в форму выше по странице (там он их не находил).
+
     function updateTaskTagPills(taskId) {
+
       const card = document.querySelector(`.task-item[data-task-id="${taskId}"]`);
+
       const task = state.tasks.find(item => item.id === taskId);
+
       if (!card || !task) return;
+
       const box = card.querySelector('.tag-pills');
+
       if (!box) return;
+
       const tags = getTaskTags(task);
+
       box.innerHTML = tags.length ? buildTagPillsHtml(tags) : '';
+
     }
+
+
 
     function toggleTaskTag(taskId, tag) {
       const task = state.tasks.find(item => item.id === taskId);
       if (!task) return;
+      const clean = canonicalTag(tag) || normalizeTag(tag);
       const tags = getTaskTags(task);
-      task.tags = tags.includes(tag) ? tags.filter(item => item !== tag) : [...tags, tag];
+      task.tags = tags.includes(clean) ? tags.filter(item => item !== clean) : [...tags, clean];
+
       task.updatedAt = new Date().toISOString();
+
       saveState();
+
       updateTaskTagPills(taskId);
+
     }
+
+
 
     function renderInlineTagEditor(editor, task) {
+
       const box = editor.querySelector('.tag-chips');
+
       if (!box) return;
-      const chosen = getTaskTags(task);
+
+      const chosen = getTaskTags(task).map(item => item.toLowerCase());
       box.innerHTML = getTagOptions().map(tag => {
-        const on = chosen.includes(tag);
+        const on = chosen.includes(tag.toLowerCase());
+
         return `<button type="button" class="tag-chip${on ? ' selected' : ''}" data-tag="${escapeHtml(tag)}">${escapeHtml(tag)}</button>`;
+
       }).join('');
+
       box.querySelectorAll('.tag-chip').forEach(chip => {
+
         chip.addEventListener('click', () => {
+
           toggleTaskTag(task.id, chip.dataset.tag);
+
           renderInlineTagEditor(editor, task);
+
         });
+
       });
+
     }
+
+
 
     function getSelectedTaskTags() {
+
       const box = document.getElementById('taskTagChips');
+
       if (!box) return [];
+
       return [...box.querySelectorAll('.tag-chip.selected')].map(chip => chip.dataset.tag).filter(Boolean);
+
     }
+
+
 
     function normalizeStageId(stageId) {
+
       return STAGE_ALIASES[stageId] || stageId;
+
     }
+
+
 
     function getProjectStages(project) {
+
       const list = Array.isArray(project && project.stages) ? project.stages.map(normalizeStageId) : [];
+
       return PROJECT_STAGES.filter(stage => list.includes(stage.id));
+
     }
+
+
 
     function stageTitle(stageId) {
+
       const stage = PROJECT_STAGES.find(item => item.id === normalizeStageId(stageId));
+
       return stage ? stage.title : 'Без этапа';
+
     }
+
+
 
     // Цена за м² у каждого этапа: project.stageRates = { plan: 12, drawings: 18, ... }
+
     function getStageRate(project, stageId) {
+
       const rates = (project && project.stageRates) || {};
+
       let total = Number(rates[stageId]) || 0;
+
       // если у проекта остались старые ставки разверток — прибавляем их к чертежам
+
       Object.keys(STAGE_ALIASES).forEach(oldId => {
+
         if (STAGE_ALIASES[oldId] === stageId) total += Number(rates[oldId]) || 0;
+
       });
+
       return total;
+
     }
+
+
 
     function projectStageTotal(project) {
+
       const area = Number(project && project.area) || 0;
+
       return getProjectStages(project).reduce((sum, stage) => sum + getStageRate(project, stage.id) * area, 0);
+
     }
+
+
 
     // Этап записи: свой, а если его нет — берём этап задачи, к которой запись привязана.
+
     // Так часы старых записей попадают в этапы без перезаписи данных.
+
     function getEntryStage(entry) {
+
       if (!entry) return null;
+
       if (entry.stage) return normalizeStageId(entry.stage);
+
       const task = entry.taskId ? state.tasks.find(item => item.id === entry.taskId) : null;
+
       if (task && task.stage) return normalizeStageId(task.stage);
+
       const project = getProjectById(entry.projectId);
+
       return (project && project.fallbackStage) ? normalizeStageId(project.fallbackStage) : null;
+
     }
+
+
 
     function entryStageIsInherited(entry) {
+
       return Boolean(entry && !entry.stage && entry.taskId && getEntryStage(entry));
+
     }
+
+
 
     function projectStageHours(projectId, stageId) {
+
       const wanted = normalizeStageId(stageId);
+
       return state.timeEntries
+
         .filter(entry => entry.projectId === projectId && getEntryStage(entry) === wanted)
+
         .reduce((sum, entry) => sum + calculateEntryHours(entry), 0);
+
     }
+
+
 
     function stageOptionsHtml(project, selectedId) {
+
       const options = ['<option value="">Без этапа</option>']
+
         .concat(getProjectStages(project).map(stage =>
+
           `<option value="${stage.id}"${selectedId === stage.id ? ' selected' : ''}>${escapeHtml(stage.title)}</option>`));
+
       return options.join('');
+
     }
+
+
 
     function buildStagePillsHtml(project) {
+
       const stages = getProjectStages(project);
+
       if (stages.length === 0) return '';
+
       return `<div class="stage-pills">${stages
+
         .map(stage => `<span class="pill">${escapeHtml(stage.title)}</span>`)
+
         .join('')}</div>`;
+
     }
+
+
 
     const state = {
+
       settings: {
+
         targetRate: 15,
+
         tagOptions: []
+
       },
+
       projects: [],
+
       tasks: [],
+
       timeEntries: [],
+
       activeTimer: null,
+
       selectedProjectId: null,
+
       editingTaskId: null,
+
       editingTimeEntryId: null,
+
       selectedWeekStart: null
+
     };
 
+
+
     function generateId(prefix) {
+
       return prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
+
     }
+
+
 
     function deepClone(data) {
+
       return JSON.parse(JSON.stringify(data));
+
     }
+
+
 
     function safeText(value) {
+
       return String(value ?? '');
+
     }
+
+
 
     function escapeHtml(value) {
+
       return safeText(value)
+
         .replaceAll('&', '&amp;')
+
         .replaceAll('<', '&lt;')
+
         .replaceAll('>', '&gt;')
+
         .replaceAll('"', '&quot;')
+
         .replaceAll("'", '&#039;');
+
     }
+
+
 
     // Он просил показывать доллары с шагом 0,5: 371.38 → $371.5.
+
     // Округление только в отображении — в расчётах и в форме значения остаются точными.
+
     function roundToHalf(value) {
+
       const number = Number(value) || 0;
+
       return Math.round(number * 2) / 2;
+
     }
+
+
 
     function formatMoney(value) {
+
       const rounded = roundToHalf(value);
+
       const isWhole = Math.abs(rounded - Math.round(rounded)) < 1e-9;
+
       return '$' + (isWhole ? String(Math.round(rounded)) : rounded.toFixed(1));
+
     }
+
+
 
     // Ставка за м²: показываем до 4 знаков, лишние нули убираем (8 → «8», 8.1786 → «8.1786»).
+
     function formatRate(value) {
+
       const number = Number(value) || 0;
+
       if (!number) return '—';
+
       const rounded = Math.round(number * 10000) / 10000;
+
       return String(rounded);
+
     }
+
+
 
     function formatArea(value) {
+
       const number = Number(value) || 0;
+
       if (!number) return '—';
+
       return `${Math.round(number * 100) / 100} м²`;
+
     }
+
+
 
     // Стоимость за квадратный метр считается сама: цена проекта ÷ площадь.
+
     function formatPricePerM2(price, area) {
+
       const amount = Number(price) || 0;
+
       const square = Number(area) || 0;
+
       if (!square) return '—';
+
       return `${formatMoney(amount / square)}/м²`;
+
     }
+
+
 
     function formatHours(value) {
+
       const number = Number(value) || 0;
+
       return number.toFixed(2);
+
     }
+
+
 
     // Часы показываем с минутами: 25.21 ч → «25 ч 13 мин».
+
     function formatDuration(value) {
+
       if (value === null || value === undefined || value === '') return '—';
+
       const number = Number(value);
+
       if (Number.isNaN(number)) return '—';
+
       const totalMinutes = Math.round(Math.abs(number) * 60);
+
       if (number !== 0 && totalMinutes === 0) return 'меньше минуты';
+
       const hours = Math.floor(totalMinutes / 60);
+
       const minutes = totalMinutes % 60;
+
       const sign = number < 0 ? '−' : '';
+
       if (hours === 0) return `${sign}${minutes} мин`;
+
       return `${sign}${hours} ч ${minutes} мин`;
+
     }
+
+
 
     // Часы «сколько ещё можно» — без хвоста «0 мин».
+
     function formatHoursLeft(value) {
+
       const text = formatDuration(value);
+
       return text.replace(/ 0 мин$/, '');
+
     }
+
+
 
     function formatDateTimeLocal(dateString) {
+
       if (!dateString) return '—';
+
       const date = new Date(dateString);
+
       if (Number.isNaN(date.getTime())) return '—';
+
       return date.toLocaleString('ru-RU');
+
     }
+
+
 
     function formatDateInputValue(dateString) {
+
       const date = dateString ? new Date(dateString) : new Date();
+
       if (Number.isNaN(date.getTime())) return '';
+
       const pad = (n) => String(n).padStart(2, '0');
+
       const year = date.getFullYear();
+
       const month = pad(date.getMonth() + 1);
+
       const day = pad(date.getDate());
+
       const hours = pad(date.getHours());
+
       const minutes = pad(date.getMinutes());
+
       return `${year}-${month}-${day}T${hours}:${minutes}`;
+
     }
+
+
 
     function formatTimeOnly(dateString) {
+
       const date = new Date(dateString);
+
       if (Number.isNaN(date.getTime())) return '—';
+
       return date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+
     }
+
+
 
     function formatShortDate(date) {
+
       return date.toLocaleDateString('ru-RU', {
+
         day: '2-digit',
+
         month: '2-digit'
+
       });
+
     }
+
+
 
     function statusLabel(status) {
+
       const map = {
+
         active: 'Активный',
+
         paused: 'Пауза',
+
         done: 'Завершен',
+
         archived: 'Архив'
+
       };
+
       return map[status] || status;
+
     }
+
+
 
     function statusClass(status) {
+
       const map = {
+
         active: 'status-active',
+
         paused: 'status-paused',
+
         done: 'status-done',
+
         archived: 'status-archived'
+
       };
+
       return map[status] || '';
+
     }
+
+
 
     function loadState() {
+
       try {
+
         const raw = localStorage.getItem(STORAGE_KEY);
+
         if (!raw) return;
+
         const parsed = JSON.parse(raw);
 
+
+
         if (parsed && typeof parsed === 'object') {
+
           state.settings = {
+
             targetRate: [10, 15, 20].includes(Number(parsed.settings?.targetRate))
+
               ? Number(parsed.settings.targetRate)
+
               : 15,
+
             tagOptions: Array.isArray(parsed.settings?.tagOptions)
+
               ? parsed.settings.tagOptions.map(normalizeTag).filter(Boolean).slice(0, 80)
+
               : []
+
           };
+
           state.projects = Array.isArray(parsed.projects) ? parsed.projects : [];
+
           // Старые суммы одной строкой переносим в список по датам, чтобы форма их не потеряла.
+
           state.projects.forEach(project => {
+
             if (project && !Array.isArray(project.expenseItems)) {
+
               const legacyExpenses = Number(project.expenses) || 0;
+
               const created = project.createdAt || new Date().toISOString();
+
               project.expenseItems = legacyExpenses > 0
+
                 ? [{
+
                     id: 'expense_legacy_' + Math.random().toString(36).slice(2, 8),
+
                     date: String(created).slice(0, 10),
+
                     amount: legacyExpenses,
+
                     comment: 'прежняя сумма без даты',
+
                     createdAt: created
+
                   }]
+
                 : [];
+
             }
+
           });
+
           state.tasks = Array.isArray(parsed.tasks) ? parsed.tasks : [];
+
           state.tasks.forEach(task => {
+
             if (task && typeof task === 'object') task.tags = getTaskTags(task);
+
           });
+
           state.timeEntries = Array.isArray(parsed.timeEntries) ? parsed.timeEntries : [];
+
           state.activeTimer = parsed.activeTimer && typeof parsed.activeTimer === 'object'
+
             ? parsed.activeTimer
+
             : null;
+
           state.selectedProjectId = parsed.selectedProjectId || (state.projects[0]?.id ?? null);
+
           state.selectedWeekStart = parsed.selectedWeekStart || null;
+
         }
+
       } catch (error) {
+
         console.error('Ошибка загрузки состояния:', error);
+
       }
+
     }
+
+
 
     function saveState() {
+
       const payload = {
+
         settings: state.settings,
+
         projects: state.projects,
+
         tasks: state.tasks,
+
         timeEntries: state.timeEntries,
+
         activeTimer: state.activeTimer,
+
         selectedProjectId: state.selectedProjectId,
+
         selectedWeekStart: state.selectedWeekStart
+
       };
+
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+
       if (!syncState.applyingRemote) {
+
         syncState.localUpdatedAt = new Date().toISOString();
+
         saveSyncConfig();
+
         scheduleSyncPush();
+
       }
+
     }
+
+
 
     function getProjectById(projectId) {
+
       return state.projects.find(project => project.id === projectId) || null;
+
     }
+
+
 
     function getTasksByProjectId(projectId) {
+
       return state.tasks.filter(task => task.projectId === projectId);
+
     }
+
+
 
     function getTimeEntriesByProjectId(projectId) {
+
       return state.timeEntries.filter(entry => entry.projectId === projectId);
+
     }
+
+
 
     function getTimeEntriesByTaskId(taskId) {
+
       return state.timeEntries.filter(entry => entry.taskId === taskId);
+
     }
+
+
 
     function calculateEntryHours(entry) {
+
       return Number(entry.durationHours) || 0;
+
     }
+
+
 
     function calculateProjectHours(projectId) {
+
       return getTimeEntriesByProjectId(projectId)
+
         .reduce((sum, entry) => sum + calculateEntryHours(entry), 0);
+
     }
 
+
+
     function calculateTaskHours(taskId) {
+
       return getTimeEntriesByTaskId(taskId)
+
         .reduce((sum, entry) => sum + calculateEntryHours(entry), 0);
+
     }
+
+
+
 
 
     // Расходы проекта заводятся по датам: каждая строка — своя дата, сумма и подпись.
+
     // «Прямые расходы» = сумма этих строк; старые данные одной суммой читаются как есть.
+
     function getProjectExpenseItems(project) {
+
       if (!project || !Array.isArray(project.expenseItems)) return [];
+
       return project.expenseItems
+
         .filter(item => item && Number(item.amount) > 0)
+
         .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+
     }
+
+
 
     function calculateProjectExpenses(project) {
+
       if (!project) return 0;
+
       if (!Array.isArray(project.expenseItems)) return Number(project.expenses) || 0;
+
       return project.expenseItems.reduce((sum, item) => sum + (Number(item && item.amount) || 0), 0);
+
     }
+
+
 
     function todayDateValue() {
+
       return formatDateInputValue(new Date().toISOString()).slice(0, 10);
+
     }
+
+
 
     function formatExpenseDate(value) {
+
       const text = String(value || '');
+
       const parts = text.split('-');
+
       if (parts.length === 3 && parts[0].length === 4) return `${parts[2]}.${parts[1]}.${parts[0]}`;
+
       const date = new Date(text);
+
       return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString('ru-RU');
+
     }
+
+
 
     function calculateProjectMetrics(project) {
+
       const totalHours = calculateProjectHours(project.id);
+
       const price = Number(project.price) || 0;
+
       const expenses = calculateProjectExpenses(project);
+
       const netIncome = price - expenses;
+
       const hasHours = totalHours > 0;
+
       const effectiveRate = hasHours ? (netIncome / totalHours) : null;
+
       const timeBudget = state.settings.targetRate > 0 ? (netIncome / state.settings.targetRate) : null;
+
       const budgetDelta = timeBudget === null ? null : (timeBudget - totalHours);
+
       const minimumRecommendedPrice = totalHours * state.settings.targetRate + expenses;
 
+
+
       return {
+
         totalHours,
+
         price,
+
         expenses,
+
         netIncome,
+
         effectiveRate,
+
         timeBudget,
+
         budgetDelta,
+
         minimumRecommendedPrice,
+
         expensesWarning: expenses > price
+
       };
+
     }
+
+
 
     // Средняя эффективная ставка считается только по завершённым проектам:
+
     // незавершённые ещё наберут часы и занизят картину.
+
     function getOverallMetrics() {
+
       const totalHours = state.timeEntries.reduce((sum, entry) => sum + calculateEntryHours(entry), 0);
+
       const totalNetIncome = state.projects.reduce((sum, project) => {
+
         return sum + ((Number(project.price) || 0) - calculateProjectExpenses(project));
+
       }, 0);
+
       const effectiveRate = totalHours > 0 ? (totalNetIncome / totalHours) : null;
+
       const activeProjects = state.projects.filter(project => project.status === 'active').length;
 
+
+
       const finishedProjects = state.projects.filter(project => project.status === 'done');
+
       const finishedHours = finishedProjects.reduce((sum, project) => sum + calculateProjectHours(project.id), 0);
+
       const finishedNetIncome = finishedProjects.reduce((sum, project) => {
+
         return sum + ((Number(project.price) || 0) - calculateProjectExpenses(project));
+
       }, 0);
+
       const finishedRate = finishedHours > 0 ? (finishedNetIncome / finishedHours) : null;
+
       // факт за м² по завершённым: сколько клиент платит за метр площади
+
       const finishedArea = finishedProjects.reduce((sum, project) => sum + (Number(project.area) || 0), 0);
+
       const finishedPriceTotal = finishedProjects.reduce((sum, project) => sum + (Number(project.price) || 0), 0);
+
       const finishedFactPerM2 = finishedArea > 0 ? (finishedPriceTotal / finishedArea) : null;
+
       // реальная стоимость за м² по его часам: часы × целевая ставка ÷ площадь
+
       const finishedRealCost = finishedProjects.reduce((sum, project) => {
+
         return sum + calculateProjectHours(project.id) * state.settings.targetRate;
+
       }, 0);
+
       const finishedRealPerM2 = finishedArea > 0 ? (finishedRealCost / finishedArea) : null;
 
+
+
       return {
+
         totalHours,
+
         totalNetIncome,
+
         effectiveRate,
+
         activeProjects,
+
         finishedCount: finishedProjects.length,
+
         finishedArea,
+
         finishedFactPerM2,
+
         finishedRealCost,
+
         finishedRealPerM2,
+
         finishedHours,
+
         finishedNetIncome,
+
         finishedRate
+
       };
+
     }
+
+
 
     // Пауза: accumulatedMs — время до текущего отрезка, segmentStartedAt — начало
+
     // текущего отрезка. Старые таймеры (только startedAt) читаются как отрезок без накопленного.
+
     function getTimerElapsedHours(timer) {
+
       if (!timer) return 0;
+
       const accumulated = Math.max(0, Number(timer.accumulatedMs) || 0);
+
       if (timer.paused) return accumulated / 3600000;
+
       const segmentStart = new Date(timer.segmentStartedAt || timer.startedAt).getTime();
+
       if (Number.isNaN(segmentStart)) return accumulated / 3600000;
+
       return (accumulated + Math.max(0, Date.now() - segmentStart)) / 3600000;
+
     }
+
+
 
     function getActiveTimerInfo() {
+
       if (!state.activeTimer) return null;
+
       const task = state.activeTimer.taskId
+
         ? state.tasks.find(item => item.id === state.activeTimer.taskId)
+
         : null;
+
       const project = state.projects.find(item => item.id === state.activeTimer.projectId);
+
       if (!project) return null;
 
+
+
       return {
+
         task,
+
         project,
+
         elapsedHours: getTimerElapsedHours(state.activeTimer),
+
         paused: Boolean(state.activeTimer.paused)
+
       };
+
     }
+
+
 
     function pauseActiveTimer() {
+
       const timer = state.activeTimer;
+
       if (!timer || timer.paused) return;
+
       timer.accumulatedMs = Math.round(getTimerElapsedHours(timer) * 3600000);
+
       timer.segmentStartedAt = null;
+
       timer.paused = true;
+
       timer.pausedAt = new Date().toISOString();
+
       saveState();
+
       renderAll();
+
     }
+
+
 
     function resumeActiveTimer() {
+
       const timer = state.activeTimer;
+
       if (!timer || !timer.paused) return;
+
       timer.paused = false;
+
       timer.pausedAt = null;
+
       timer.segmentStartedAt = new Date().toISOString();
+
       saveState();
+
       renderAll();
+
     }
+
+
 
     function toggleQuickTimerPause() {
+
       if (!state.activeTimer) return;
+
       if (state.activeTimer.paused) resumeActiveTimer();
+
       else pauseActiveTimer();
+
     }
+
+
 
     function getStartOfWeek(date) {
+
       const d = new Date(date);
+
       d.setHours(0, 0, 0, 0);
+
       const day = d.getDay();
+
       const diff = day === 0 ? -6 : 1 - day;
+
       d.setDate(d.getDate() + diff);
+
       return d;
+
     }
+
+
 
     function addDays(date, days) {
+
       const d = new Date(date);
+
       d.setDate(d.getDate() + days);
+
       return d;
+
     }
+
+
 
     function toDayKey(date) {
+
       const d = new Date(date);
+
       d.setHours(0, 0, 0, 0);
+
       return d.toISOString().slice(0, 10);
+
     }
+
+
 
     function getSelectedWeekStart() {
+
       if (state.selectedWeekStart) {
+
         const parsed = new Date(state.selectedWeekStart);
+
         if (!Number.isNaN(parsed.getTime())) {
+
           return getStartOfWeek(parsed);
+
         }
+
       }
+
       const currentWeek = getStartOfWeek(new Date());
+
       state.selectedWeekStart = currentWeek.toISOString();
+
       return currentWeek;
+
     }
+
+
 
     function getWeekDays() {
+
       const start = getSelectedWeekStart();
+
       return Array.from({ length: 7 }, (_, index) => addDays(start, index));
+
     }
+
+
 
     function getWeekEntries() {
+
       const weekDays = getWeekDays();
+
       const start = new Date(weekDays[0]);
+
       const end = addDays(start, 7);
 
+
+
       return state.timeEntries.filter(entry => {
+
         const entryDate = new Date(entry.startedAt);
+
         return entryDate >= start && entryDate < end;
+
       });
+
     }
+
+
 
     function getDayHoursMapForWeek() {
+
       const map = {};
+
       getWeekDays().forEach(day => {
+
         map[toDayKey(day)] = 0;
+
       });
+
+
 
       getWeekEntries().forEach(entry => {
+
         const key = toDayKey(entry.startedAt);
+
         if (Object.prototype.hasOwnProperty.call(map, key)) {
+
           map[key] += calculateEntryHours(entry);
+
         }
+
       });
 
+
+
       return map;
+
     }
+
+
 
     const WORK_DAYS_PER_WEEK = 5;   // он работает пять дней в неделю
 
+
+
     function getWeekMetrics() {
+
       const entries = getWeekEntries();
+
       const totalWeekHours = entries.reduce((sum, entry) => sum + calculateEntryHours(entry), 0);
+
       const averagePerDay = totalWeekHours / WORK_DAYS_PER_WEEK;
+
       return {
+
         totalWeekHours,
+
         averagePerDay
+
       };
+
     }
+
+
 
     // Итоговые записи «до трекера» — это сумма за период, а не одна сессия.
+
     // В общих часах и в ставках проектов они участвуют, а в недельные средние — нет:
+
     // иначе одна такая запись делает «неделю» из одного дня.
+
     const BULK_ENTRY_COMMENT = 'итог до трекера — не сессия';
 
+
+
     function isBulkEntry(entry) {
+
       if (!entry) return false;
+
       if (entry.bulk === true) return true;
+
       return String(entry.comment || '').trim().toLowerCase() === BULK_ENTRY_COMMENT;
+
     }
+
+
 
     // Прошедшие недели с данными: текущая неделя не берётся, недели без часов
+
     // (нулевые) в статистику не попадают.
+
     function getPastWeeksStats() {
+
       const currentWeekStart = getStartOfWeek(new Date()).getTime();
+
       const buckets = new Map();
 
+
+
       state.timeEntries.forEach(entry => {
+
         if (isBulkEntry(entry)) return;
+
         const started = new Date(entry.startedAt);
+
         if (Number.isNaN(started.getTime())) return;
+
         const weekStart = getStartOfWeek(started).getTime();
+
         if (weekStart >= currentWeekStart) return;
+
         buckets.set(weekStart, (buckets.get(weekStart) || 0) + calculateEntryHours(entry));
+
       });
 
+
+
       const weeks = Array.from(buckets.entries())
+
         .filter(([, hours]) => hours > 0)
+
         .map(([weekStart, hours]) => ({ weekStart, hours }))
+
         .sort((a, b) => a.weekStart - b.weekStart);
 
+
+
       const count = weeks.length;
+
       const totalHours = weeks.reduce((sum, week) => sum + week.hours, 0);
+
       const avgHoursPerWeek = count > 0 ? (totalHours / count) : null;
+
       const avgPerDay = count > 0
+
         ? (weeks.reduce((sum, week) => sum + (week.hours / WORK_DAYS_PER_WEEK), 0) / count)
+
         : null;
 
+
+
       return { count, totalHours, avgHoursPerWeek, avgPerDay, weeks };
+
     }
+
+
 
     function renderSummary() {
+
       const metrics = getOverallMetrics();
+
       const activeTimer = getActiveTimerInfo();
+
       const weekMetrics = getWeekMetrics();
 
+
+
       document.getElementById('summaryTargetRate').textContent = `$${state.settings.targetRate}/час`;
+
       document.getElementById('summaryProjectsCount').textContent = String(state.projects.length);
+
       document.getElementById('summaryProjectsSub').textContent = `Активных: ${metrics.activeProjects}`;
+
       document.getElementById('summaryNetIncome').textContent = formatMoney(metrics.finishedNetIncome);
+
       document.getElementById('summaryNetIncomeSub').textContent =
+
         `Только завершённые · по всем проектам было бы ${formatMoney(metrics.totalNetIncome)}`;
 
+
+
       const factPerM2Element = document.getElementById('summaryFactPerM2');
+
       const factPerM2SubElement = document.getElementById('summaryFactPerM2Sub');
+
       if (metrics.finishedFactPerM2 === null) {
+
         factPerM2Element.textContent = 'Нет данных';
+
         factPerM2Element.className = 'card-value';
+
         factPerM2SubElement.textContent = 'У завершённых проектов не указана площадь';
+
       } else {
+
         factPerM2Element.textContent = `${formatMoney(metrics.finishedFactPerM2)}/м²`;
+
         factPerM2Element.className = 'card-value';
+
         factPerM2SubElement.textContent = metrics.finishedRealPerM2 === null
+
           ? `Цена ÷ площадь · ${metrics.finishedCount} проект(а) на ${formatArea(metrics.finishedArea)}`
+
           : `Цена ${formatMoney(metrics.finishedFactPerM2)}/м² · по твоим часам `
+
             + `${formatMoney(metrics.finishedRealPerM2)}/м² (${formatMoney(metrics.finishedRealCost)})`;
+
       }
+
+
 
       const effectiveRateElement = document.getElementById('summaryEffectiveRate');
+
       const effectiveRateSubElement = document.getElementById('summaryEffectiveRateSub');
+
       if (metrics.finishedRate === null) {
+
         effectiveRateElement.textContent = 'Нет данных';
+
         effectiveRateElement.className = 'card-value';
+
         effectiveRateSubElement.textContent = 'Завершённых проектов пока нет — считать не по чему';
+
       } else {
+
         effectiveRateElement.textContent = `${formatMoney(metrics.finishedRate)}/ч`;
+
         effectiveRateElement.className = 'card-value ' + (metrics.finishedRate >= state.settings.targetRate ? 'good' : 'bad');
+
         effectiveRateSubElement.textContent = `Только завершённые: ${metrics.finishedCount} проект(а) · ${formatDuration(metrics.finishedHours)}`;
+
       }
+
+
 
       const activeTimerElement = document.getElementById('summaryActiveTimer');
+
       const activeTimerSubElement = document.getElementById('summaryActiveTimerSub');
+
       if (activeTimer) {
+
         activeTimerElement.textContent = formatDuration(activeTimer.elapsedHours);
+
         activeTimerElement.className = 'card-value good';
+
         activeTimerSubElement.textContent = (activeTimer.task
+
           ? `${activeTimer.project.name} → ${activeTimer.task.name}`
+
           : `${activeTimer.project.name} · без задачи`)
+
           + (activeTimer.stage ? ' · ' + stageTitle(activeTimer.stage) : '')
+
           + (activeTimer.paused ? ' · на паузе' : '');
+
       } else {
+
         activeTimerElement.textContent = 'Нет';
+
         activeTimerElement.className = 'card-value';
+
         activeTimerSubElement.textContent = 'Сейчас ничего не отслеживается';
+
       }
+
+
 
       const pastWeeks = getPastWeeksStats();
+
       const weekHoursElement = document.getElementById('summaryWeekHours');
+
       const weekHoursSubElement = document.getElementById('summaryWeekHoursSub');
+
       const weekAvgElement = document.getElementById('summaryWeekAvg');
+
       const weekAvgSubElement = document.getElementById('summaryWeekAvgSub');
 
+
+
       if (pastWeeks.count === 0) {
+
         weekHoursElement.textContent = 'Нет данных';
+
         weekHoursElement.className = 'card-value';
+
         weekHoursSubElement.textContent = 'Прошедших недель с данными пока нет';
+
         weekAvgElement.textContent = 'Нет данных';
+
         weekAvgElement.className = 'card-value';
+
         weekAvgSubElement.textContent = 'Прошедших недель с данными пока нет';
+
       } else {
+
         weekHoursElement.textContent = formatDuration(pastWeeks.avgHoursPerWeek);
+
         weekHoursElement.className = 'card-value';
+
         weekHoursSubElement.textContent =
+
           `${pastWeeks.count} прошедш. недель(и) с данными · всего ${formatDuration(pastWeeks.totalHours)}; текущая неделя и итоговые записи не считаются`;
+
         weekAvgElement.textContent = formatDuration(pastWeeks.avgPerDay);
+
         weekAvgElement.className = 'card-value';
+
         weekAvgSubElement.textContent =
+
           `Среднее по ${pastWeeks.count} неделям(и): часы каждой недели ÷ 5`;
+
       }
+
       document.getElementById('projectListCount').textContent = String(state.projects.length);
+
     }
 
+
+
     function renderCalendarWeek() {
+
       const gridElement = document.getElementById('calendarGrid');
+
       const summaryElement = document.getElementById('calendarWeekSummary');
+
       const periodLabel = document.getElementById('calendarPeriodLabel');
 
+
+
       const weekDays = getWeekDays();
+
       const dayHoursMap = getDayHoursMapForWeek();
+
       const weekEntries = getWeekEntries();
 
+
+
       const firstDay = weekDays[0];
+
       const lastDay = weekDays[6];
+
+
 
       periodLabel.textContent = `${firstDay.toLocaleDateString('ru-RU')} — ${lastDay.toLocaleDateString('ru-RU')}`;
 
+
+
       const weekMetrics = getWeekMetrics();
+
       summaryElement.innerHTML = `
+
         <div class="calendar-week-pill">Итого за неделю: ${formatDuration(weekMetrics.totalWeekHours)}</div>
+
         <div class="calendar-week-pill">Эта неделя: ${formatDuration(weekMetrics.averagePerDay)} в день (÷ 5)</div>
+
       `;
+
+
 
       const todayKey = toDayKey(new Date());
 
+
+
       gridElement.innerHTML = weekDays.map(day => {
+
         const dayKey = toDayKey(day);
+
         const entries = weekEntries
+
           .filter(entry => toDayKey(entry.startedAt) === dayKey)
+
           .sort((a, b) => new Date(a.startedAt) - new Date(b.startedAt));
 
+
+
         const dayName = day.toLocaleDateString('ru-RU', { weekday: 'short' });
+
         const isToday = dayKey === todayKey;
 
+
+
         return `
+
           <div class="calendar-day ${isToday ? 'today' : ''}">
+
             <div class="calendar-day-header">
+
               <div>
+
                 <div class="calendar-day-title">${escapeHtml(capitalize(dayName))}</div>
+
                 <div class="calendar-day-date">${escapeHtml(formatShortDate(day))}</div>
+
               </div>
+
               <div class="calendar-day-hours">${formatDuration(dayHoursMap[dayKey] || 0)}</div>
+
             </div>
+
             <div class="calendar-entries">
+
               ${entries.length === 0
+
                 ? '<div class="inline-note">0.00 ч · записей нет</div>'
+
                 : entries.map(entry => buildCalendarEntryHtml(entry)).join('')}
+
             </div>
+
           </div>
+
         `;
+
       }).join('');
+
     }
+
+
 
     function buildCalendarEntryHtml(entry) {
+
       const project = getProjectById(entry.projectId);
+
       const task = entry.taskId ? state.tasks.find(item => item.id === entry.taskId) : null;
 
+
+
       return `
+
         <div class="calendar-entry">
+
           <div class="calendar-entry-project">${escapeHtml(project?.name || 'Без проекта')}</div>
+
           <div class="calendar-entry-task">${escapeHtml(task ? task.name : 'Без задачи')}${getEntryStage(entry) ? ' · ' + escapeHtml(stageTitle(getEntryStage(entry))) : ''}${getTaskTags(task).length ? ' · ' + escapeHtml(getTaskTags(task).join(', ')) : ''}</div>
+
           <div class="calendar-entry-meta">
+
             <div>Начало: ${escapeHtml(formatTimeOnly(entry.startedAt))}</div>
+
             <div>Длительность: ${formatDuration(entry.durationHours)}</div>
+
             <div>Комментарий: ${escapeHtml(entry.comment || '—')}</div>
+
           </div>
+
         </div>
+
       `;
+
     }
+
+
 
     function capitalize(text) {
+
       const value = safeText(text);
+
       if (!value) return '';
+
       return value.charAt(0).toUpperCase() + value.slice(1);
+
     }
+
+
 
     // Запущенный таймер поднимает проект и задачу наверх списка.
+
     function sortProjectsForList(a, b) {
+
       const aRunning = state.activeTimer && state.activeTimer.projectId === a.id ? 0 : 1;
+
       const bRunning = state.activeTimer && state.activeTimer.projectId === b.id ? 0 : 1;
+
       if (aRunning !== bRunning) return aRunning - bRunning;
+
       const aArchived = a.status === 'archived' ? 1 : 0;
+
       const bArchived = b.status === 'archived' ? 1 : 0;
+
       if (aArchived !== bArchived) return aArchived - bArchived;
+
       return new Date(b.updatedAt || b.createdAt).getTime() - new Date(a.updatedAt || a.createdAt).getTime();
+
     }
+
+
 
     function sortTasksForList(a, b) {
+
       const aRunning = state.activeTimer && state.activeTimer.taskId === a.id ? 0 : 1;
+
       const bRunning = state.activeTimer && state.activeTimer.taskId === b.id ? 0 : 1;
+
       return aRunning - bRunning;
+
     }
 
+
+
     function renderProjectList() {
+
       const listElement = document.getElementById('projectList');
 
+
+
       if (state.projects.length === 0) {
+
         listElement.innerHTML = '<div class="empty">Пока нет ни одного проекта.</div>';
+
         return;
+
       }
+
+
 
       const sortedProjects = [...state.projects].sort(sortProjectsForList);
 
+
+
       listElement.innerHTML = sortedProjects.map(project => {
+
         const metrics = calculateProjectMetrics(project);
+
         const effectiveRateHtml = metrics.effectiveRate === null
+
           ? 'Нет данных'
+
           : `<span class="${metrics.effectiveRate >= state.settings.targetRate ? 'good' : 'bad'}">${formatMoney(metrics.effectiveRate)}/ч</span>`;
 
+
+
         return `
+
           <div class="project-item ${state.selectedProjectId === project.id ? 'active' : ''}" data-project-id="${escapeHtml(project.id)}">
+
             <div class="project-header-row">
+
               <div>
+
                 <div class="project-name">${escapeHtml(project.name)}</div>
+
                 <span class="pill ${statusClass(project.status)}">${escapeHtml(statusLabel(project.status))}</span>
+
                 ${state.activeTimer && state.activeTimer.projectId === project.id
+
                   ? (state.activeTimer.paused
+
                       ? '<span class="pill warn">II пауза</span>'
+
                       : '<span class="pill status-done">● идёт</span>')
+
                   : ''}
+
               </div>
+
               <div class="pill">${formatMoney(project.price || 0)}</div>
+
             </div>
+
+
 
             ${buildStagePillsHtml(project)}
 
+
+
             <div class="project-meta">
+
               <div>Часы: <strong>${formatDuration(metrics.totalHours)}</strong></div>
+
               <div>Ставка: <strong>${effectiveRateHtml}</strong></div>
+
               <div>Доход: <strong>${formatMoney(metrics.netIncome)}</strong></div>
+
               <div>Задачи: <strong>${getTasksByProjectId(project.id).length}</strong></div>
+
               <div>Площадь: <strong>${formatArea(project.area)}</strong></div>
+
               <div>За м²: <strong>${formatPricePerM2(metrics.price, project.area)}</strong></div>
+
               <div>Реально за м²: <strong>${Number(project.area) > 0
+
                 ? formatMoney((metrics.totalHours * state.settings.targetRate) / Number(project.area)) + '/м²'
+
                 : '—'}</strong></div>
+
               <div>По этапам: <strong>${projectStageTotal(project) > 0 ? formatMoney(projectStageTotal(project)) : '—'}</strong></div>
+
               <div>Этапов: <strong>${getProjectStages(project).length} из ${PROJECT_STAGES.length}</strong></div>
+
             </div>
+
           </div>
+
         `;
+
       }).join('');
 
+
+
       listElement.querySelectorAll('.project-item').forEach(item => {
+
         item.addEventListener('click', () => {
+
           state.selectedProjectId = item.dataset.projectId;
+
           saveState();
+
           renderAll();
+
           fillProjectFormForEdit(state.selectedProjectId);
+
         });
+
       });
+
     }
 
+
+
     function renderProjectDetails() {
+
       const container = document.getElementById('projectDetailsContainer');
+
       const project = getProjectById(state.selectedProjectId);
 
+
+
       if (!project) {
+
         container.innerHTML = `
+
           <div class="empty">
+
             Выберите проект слева или создайте новый, чтобы увидеть задачи, расчеты и журнал времени.
+
           </div>
+
         `;
+
         return;
+
       }
+
+
 
       const metrics = calculateProjectMetrics(project);
+
       const tasks = getTasksByProjectId(project.id).sort(sortTasksForList);
+
       const projectEntries = getTimeEntriesByProjectId(project.id)
+
         .sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime());
 
+
+
       let effectiveRateText = 'Нет данных';
+
       let effectiveRateClass = '';
+
       if (metrics.effectiveRate !== null) {
+
         effectiveRateText = `${formatMoney(metrics.effectiveRate)}/ч`;
+
         effectiveRateClass = metrics.effectiveRate >= state.settings.targetRate ? 'good' : 'bad';
+
       }
 
+
+
       let timeBudgetText = metrics.timeBudget === null
+
         ? 'Нет данных'
+
         : `${formatDuration(metrics.timeBudget)}`;
 
+
+
       let budgetDeltaText = metrics.budgetDelta === null
+
         ? 'Нет данных'
+
         : (metrics.budgetDelta >= 0
+
             ? `Запас: ${formatDuration(metrics.budgetDelta)}`
+
             : `Превышение: ${formatDuration(Math.abs(metrics.budgetDelta))}`);
+
+
 
       const distributionHtml = buildTaskDistributionHtml(project.id, tasks);
 
+
+
       container.innerHTML = `
+
         <div class="box" style="margin-bottom: 16px;">
+
           <div class="box-title">
+
             <div>
+
               <h2 style="margin: 0 0 8px 0;">${escapeHtml(project.name)}</h2>
+
               <div class="row-between" style="flex-wrap: wrap;">
+
                 <span class="pill ${statusClass(project.status)}">${escapeHtml(statusLabel(project.status))}</span>
+
                 ${project.status !== 'done' && project.status !== 'archived'
+
                   ? '<span class="pill">Ставка предварительная: оставшаяся работа может ее снизить</span>'
+
                   : ''}
+
                 ${state.activeTimer && state.activeTimer.projectId === project.id && !state.activeTimer.taskId
+
                   ? '<span class="pill status-done">● Таймер запущен по проекту (без задачи)</span>' : ''}
+
                 ${getProjectStages(project).length
+
                   ? `<span class="pill">Этапов: ${getProjectStages(project).length} из ${PROJECT_STAGES.length}</span>`
+
                   : '<span class="pill">Состав работ не отмечен</span>'}
+
                 ${metrics.expensesWarning
+
                   ? '<span class="pill warn">Расходы выше стоимости проекта</span>'
+
                   : ''}
+
               </div>
+
             </div>
+
             <div class="task-actions">
+
               <button class="btn tiny" id="archiveProjectBtn" type="button">${project.status === 'archived' ? 'Разархивировать' : 'Архивировать'}</button>
+
               <button class="btn tiny btn-danger" id="deleteProjectBtn" type="button">Удалить проект</button>
+
             </div>
+
           </div>
+
+
 
           <p class="muted">${escapeHtml(project.description || 'Описание не указано')}</p>
 
+
+
           <div class="detail-grid">
+
             <div class="metric-box">
+
               <div class="label">Стоимость проекта</div>
+
               <div class="value">${formatMoney(metrics.price)}</div>
+
             </div>
+
             <div class="metric-box">
+
               <div class="label">Прямые расходы</div>
+
               <div class="value">${formatMoney(metrics.expenses)}</div>
+
             </div>
+
             <div class="metric-box">
+
               <div class="label">Площадь</div>
+
               <div class="value">${formatArea(project.area)}</div>
+
             </div>
+
             <div class="metric-box">
+
               <div class="label">Цена за м² (по прайсу)</div>
+
               <div class="value">${formatPricePerM2(metrics.price, project.area)}</div>
+
             </div>
+
             <div class="metric-box">
+
               <div class="label">Реально стоит по твоим часам</div>
+
               <div class="value">${formatMoney(metrics.totalHours * state.settings.targetRate)}</div>
+
             </div>
+
             <div class="metric-box">
+
               <div class="label">Реальная стоимость за м²</div>
+
               <div class="value">${Number(project.area) > 0
+
                 ? formatMoney((metrics.totalHours * state.settings.targetRate) / Number(project.area)) + '/м²'
+
                 : '—'}</div>
+
             </div>
+
             <div class="metric-box">
+
               <div class="label">Доход после расходов</div>
+
               <div class="value ${metrics.netIncome < 0 ? 'bad' : ''}">${formatMoney(metrics.netIncome)}</div>
+
             </div>
+
             <div class="metric-box">
+
               <div class="label">Всего затрачено часов</div>
+
               <div class="value">${formatDuration(metrics.totalHours)}</div>
+
             </div>
+
             <div class="metric-box">
+
               <div class="label">Эффективная ставка</div>
+
               <div class="value ${effectiveRateClass}">${effectiveRateText}</div>
+
             </div>
+
             <div class="metric-box">
+
               <div class="label">Бюджет времени по ставке $${state.settings.targetRate}</div>
+
               <div class="value">${timeBudgetText}</div>
+
             </div>
+
             <div class="metric-box">
+
               <div class="label">Остаток / превышение</div>
+
               <div class="value ${metrics.budgetDelta !== null && metrics.budgetDelta < 0 ? 'bad' : 'good'}">${budgetDeltaText}</div>
+
             </div>
+
             <div class="metric-box">
+
               <div class="label">Минимальная цена по уже затраченному времени</div>
+
               <div class="value">${formatMoney(metrics.minimumRecommendedPrice)}</div>
+
             </div>
+
           </div>
+
         </div>
 
+
+
         <div class="box" style="margin-bottom: 16px;">
+
           <div class="box-title">
+
             <h3>По этапам</h3>
+
           </div>
+
           ${buildStageBreakdownHtml(project)}
+
         </div>
 
+
+
         <div class="box" style="margin-bottom: 16px;">
+
           <div class="box-title">
+
             <h3>Расходы по датам</h3>
+
             <div class="task-actions">
+
               <span class="pill">Всего: ${formatMoney(calculateProjectExpenses(project))}</span>
+
               <button class="btn tiny btn-primary" type="button" id="addExpenseJumpBtn">+ Добавить расход</button>
+
             </div>
+
           </div>
+
           ${buildExpenseListHtml(project)}
+
         </div>
+
+
 
         <div class="grid-two">
+
           <div class="box">
+
             <div class="box-title">
+
               <h3 id="taskFormTitle">Задачи проекта</h3>
+
             </div>
 
+
+
             <form id="taskForm">
+
               <input type="hidden" id="taskId" />
-              <div class="form-grid">
-                <label>
-                  Название задачи
-                  <input id="taskName" type="text" maxlength="140" required />
-                </label>
-                <label>
-                  Статус задачи
-                  <select id="taskStatus">
-                    <option value="active">Активная</option>
-                    <option value="paused">Пауза</option>
-                    <option value="done">Завершена</option>
-                  </select>
-                </label>
-              </div>
 
               <div class="form-grid">
+
                 <label>
-                  Этап работ
-                  <select id="taskStage">
-                    ${stageOptionsHtml(project, null)}
+
+                  Название задачи
+
+                  <input id="taskName" type="text" maxlength="140" required />
+
+                </label>
+
+                <label>
+
+                  Статус задачи
+
+                  <select id="taskStatus">
+
+                    <option value="active">Активная</option>
+
+                    <option value="paused">Пауза</option>
+
+                    <option value="done">Завершена</option>
+
                   </select>
+
                 </label>
-                <label>
-                  Оценка времени, часы (необязательно)
-                  <input id="taskEstimateHours" type="number" min="0" step="0.01" placeholder="Например, 3.5" />
-                </label>
+
               </div>
+
+
+
+              <div class="form-grid">
+
+                <label>
+
+                  Этап работ
+
+                  <select id="taskStage">
+
+                    ${stageOptionsHtml(project, null)}
+
+                  </select>
+
+                </label>
+
+                <label>
+
+                  Оценка времени, часы (необязательно)
+
+                  <input id="taskEstimateHours" type="number" min="0" step="0.01" placeholder="Например, 3.5" />
+
+                </label>
+
+              </div>
+
+
 
               <div class="tag-picker">
+
                 <div class="tag-picker-title">Теги работ — можно несколько, по ним считается время</div>
+
                 <div class="tag-chips" id="taskTagChips"></div>
+
                 <div class="tag-add-row">
+
                   <input id="taskTagNewInput" type="text" maxlength="30" placeholder="Свой тег: шторы, двери…" />
+
                   <button class="btn tiny" type="button" id="taskTagAddBtn">+ Тег</button>
+
                 </div>
+
               </div>
 
+
+
               <div class="controls">
+
                 <button class="btn btn-primary" type="submit" id="saveTaskBtn">Сохранить задачу</button>
+
                 <button class="btn tiny" type="button" id="resetTaskFormBtn">Сбросить</button>
+
               </div>
+
             </form>
+
+
 
             <div style="height: 16px;"></div>
 
+
+
             <div class="tasks-list">
+
               ${tasks.length === 0 ? '<div class="empty">В этом проекте пока нет задач.</div>' : tasks.map(task => buildTaskHtml(task)).join('')}
+
             </div>
+
           </div>
+
+
 
           <div class="box">
+
             <div class="box-title">
+
               <h3>Распределение времени по задачам</h3>
+
             </div>
+
             ${distributionHtml}
+
           </div>
+
         </div>
 
+
+
         <div class="box" style="margin-top: 16px;">
+
           <div class="box-title">
+
             <h3>Распределение времени по тегам</h3>
+
           </div>
+
           ${buildTagBreakdownHtml(project)}
+
         </div>
 
+
+
         <div class="box" style="margin-top: 16px;">
+
           <div class="box-title">
+
             <h3 id="timeEntryFormTitle">Журнал времени</h3>
+
           </div>
+
+
 
           <form id="timeEntryForm">
+
             <input type="hidden" id="timeEntryId" />
+
             <div class="form-grid-3">
-              <label>
-                Дата и время начала
-                <input id="timeEntryStartedAt" type="datetime-local" required />
-              </label>
 
               <label>
+
+                Дата и время начала
+
+                <input id="timeEntryStartedAt" type="datetime-local" required />
+
+              </label>
+
+
+
+              <label>
+
                   Длительность, часы и минуты
+
                   <div class="duration-split">
+
                     <input id="timeEntryHours" type="number" min="0" step="1" inputmode="numeric" placeholder="часы" />
+
                     <input id="timeEntryMinutes" type="number" min="0" max="59" step="1" inputmode="numeric" placeholder="минуты" />
+
                   </div>
+
                 </label>
 
+
+
               <label>
+
                 Задача
+
                 <select id="timeEntryTaskId">
+
                   <option value="">Без привязки к задаче</option>
+
                   ${tasks.map(task => `<option value="${escapeHtml(task.id)}">${escapeHtml(task.name)}</option>`).join('')}
+
                   <option value="__new__">✏️ Новая задача…</option>
+
                 </select>
+
                 <input id="timeEntryNewTaskInput" type="text" class="hidden" placeholder="Название новой задачи, Enter" maxlength="140" />
+
               </label>
+
             </div>
 
-            <label>
-              Этап работ
-              <select id="timeEntryStage">
-                ${stageOptionsHtml(project, null)}
-              </select>
-            </label>
+
 
             <label>
-              Комментарий
-              <textarea id="timeEntryComment" placeholder="Краткое описание выполненной работы"></textarea>
+
+              Этап работ
+
+              <select id="timeEntryStage">
+
+                ${stageOptionsHtml(project, null)}
+
+              </select>
+
             </label>
+
+
+
+            <label>
+
+              Комментарий
+
+              <textarea id="timeEntryComment" placeholder="Краткое описание выполненной работы"></textarea>
+
+            </label>
+
+
 
             <div class="controls">
+
               <button class="btn btn-primary" type="submit" id="saveTimeEntryBtn">Сохранить запись</button>
+
               <button class="btn tiny" type="button" id="resetTimeEntryFormBtn">Сбросить</button>
+
             </div>
+
           </form>
+
+
 
           <div style="height: 16px;"></div>
 
+
+
           <div class="logs-list">
+
             ${projectEntries.length === 0 ? '<div class="empty">По этому проекту пока нет записей времени.</div>' : projectEntries.map(entry => buildTimeEntryHtml(entry)).join('')}
+
           </div>
+
         </div>
+
+
 
         <div class="footer-note">
+
           Данные хранятся локально в браузере. Синхронизация с облаком — если подключён токен GitHub (панель «Синхронизация»); тогда телефон и компьютер видят одни и те же данные.
+
         </div>
+
       `;
+
+
 
       bindProjectDetailEvents(project.id);
+
       fillTaskFormForEdit(state.editingTaskId);
+
       fillTimeEntryFormForEdit(state.editingTimeEntryId);
+
     }
+
+
 
     function buildTaskHtml(task) {
+
       const taskHours = calculateTaskHours(task.id);
+
       const activeTimer = state.activeTimer && state.activeTimer.taskId === task.id;
+
       const estimate = task.estimateHours !== null && task.estimateHours !== '' && task.estimateHours !== undefined
+
         ? formatDuration(task.estimateHours)
+
         : '—';
 
+
+
       return `
+
         <div class="task-item" data-task-id="${escapeHtml(task.id)}">
+
           <div class="task-top">
+
             <div>
+
               <div class="task-title">${escapeHtml(task.name)}</div>
+
               <span class="pill ${statusClass(task.status)}">${escapeHtml(statusLabel(task.status))}</span>
+
               ${task.stage ? `<span class="pill">${escapeHtml(stageTitle(task.stage))}</span>` : ''}
+
               <span class="tag-pills">${getTaskTags(task).length ? buildTagPillsHtml(getTaskTags(task)) : ''}</span>
+
               ${activeTimer ? `<div class="active-timer-badge">${state.activeTimer.paused ? 'II Таймер на паузе' : '● Таймер запущен'}</div>` : ''}
+
             </div>
+
+
 
             <div class="task-actions">
+
               ${activeTimer
+
                 ? `<button class="btn tiny btn-danger" data-action="stop-timer" data-task-id="${escapeHtml(task.id)}">Остановить</button>`
+
                 : `<button class="btn tiny btn-success" data-action="start-timer" data-task-id="${escapeHtml(task.id)}">Начать</button>`
+
               }
+
               <button class="btn tiny" type="button" data-action="toggle-task-tags" data-task-id="${escapeHtml(task.id)}">Теги ▾</button>
+
               <button class="btn tiny" data-action="edit-task" data-task-id="${escapeHtml(task.id)}">Изменить</button>
+
               <button class="btn tiny btn-danger" data-action="delete-task" data-task-id="${escapeHtml(task.id)}">Удалить</button>
+
             </div>
+
           </div>
+
+
 
           <div class="task-meta">
+
             <span>Затрачено: <strong>${formatDuration(taskHours)}</strong></span>
+
             <span>Оценка: <strong>${estimate}</strong></span>
+
           </div>
+
+
 
           <div class="tag-inline hidden" data-task-tag-editor="${escapeHtml(task.id)}">
+
             <div class="tag-chips"></div>
+
             <div class="tag-add-row">
+
               <input type="text" class="tag-inline-input" maxlength="30" placeholder="Свой тег: шторы, двери…" />
+
               <button class="btn tiny" type="button" data-action="add-task-tag">+ Тег</button>
+
             </div>
+
           </div>
+
         </div>
+
       `;
+
     }
+
+
 
     // «По часам» — сколько этап (и проект) должен стоить, чтобы его часы
+
     // оплачивались по целевой ставке. Делим на площадь: получаем реальную
+
     // стоимость метра. Рядом — цена из прайса, чтобы видеть недобор или запас.
 
+
+
     // Расходы проекта списком: дата, сумма, на что. Пусто — подсказка, где их вносить.
+
     function buildExpenseListHtml(project) {
+
       const items = getProjectExpenseItems(project);
+
       if (items.length === 0) {
+
         return '<div class="empty">Расходов пока нет. Нажмите «+ Добавить расход» — дата, сумма и подпись, и так сколько угодно раз.</div>';
+
       }
+
       const total = items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+
       const rows = items.map(item => `
+
         <div class="expense-item">
+
           <span class="expense-date">${formatExpenseDate(item.date)}</span>
+
           <span class="expense-amount">${formatMoney(Number(item.amount) || 0)}</span>
+
           <span class="expense-comment">${escapeHtml(item.comment || '')}</span>
+
           <span></span>
+
         </div>`).join('');
+
       return `
+
         <div class="expense-list">
+
           <div class="expense-item head">
+
             <span>Дата</span>
+
             <span class="expense-amount">Сумма</span>
+
             <span>На что</span>
+
             <span></span>
+
           </div>
+
           ${rows}
+
           <div class="expense-item total">
+
             <span>Итого</span>
+
             <span class="expense-amount">${formatMoney(total)}</span>
+
             <span>${items.length} ${items.length === 1 ? 'расход' : (items.length < 5 ? 'расхода' : 'расходов')}</span>
+
             <span></span>
+
           </div>
+
         </div>`;
+
     }
 
+
+
     function buildStageBreakdownHtml(project) {
+
       const stages = getProjectStages(project);
+
       const area = Number(project.area) || 0;
+
       const price = Number(project.price) || 0;
+
       const targetRate = state.settings.targetRate;
 
+
+
       if (stages.length === 0) {
+
         return '<div class="empty">Состав работ не отмечен — отметьте этапы в форме проекта.</div>';
+
       }
 
+
+
       const rows = stages.map(stage => {
+
         const hours = projectStageHours(project.id, stage.id);
+
         const realCost = hours * targetRate;
+
         const planned = getStageRate(project, stage.id) * area;
+
         return { stage, hours, realCost, planned };
+
       });
 
+
+
       const plannedTotal = rows.reduce((sum, row) => sum + row.planned, 0);
+
       const hasActual = plannedTotal > 0 && price > 0 && Math.abs(price - plannedTotal) > 0.005;
 
+
+
       const expenses = calculateProjectExpenses(project);
+
       const netFactor = price > 0 ? Math.max(0, (price - expenses) / price) : 1;
 
+
+
       rows.forEach(row => {
+
         row.pricePart = hasActual
+
           ? price * (row.planned / plannedTotal)
+
           : (row.planned || 0);
+
         row.netPart = row.pricePart * netFactor;
+
         row.effRate = row.hours > 0 ? (row.netPart / row.hours) : null;
+
         row.realPerM2 = area > 0 ? (row.realCost / area) : null;
+
         row.pricePerM2 = area > 0 ? (row.pricePart / area) : null;
+
         row.delta = row.pricePart - row.realCost;
+
         row.realPerHour = row.hours > 0 ? (row.realCost / row.hours) : null;
+
         row.pricePerHour = row.hours > 0 ? (row.pricePart / row.hours) : null;
+
+
 
         // Бюджет часов этапа при целевой ставке и остаток до него (может быть отрицательным).
 
+
+
         row.budgetHours = targetRate > 0 ? (row.netPart / targetRate) : null;
 
+
+
         row.hoursLeft = row.budgetHours !== null && row.pricePart > 0 ? (row.budgetHours - row.hours) : null;
+
       });
 
+
+
       const head = `
+
         <div class="stage-row head">
+
           <span>Этап</span>
+
           <span class="num">Часы</span>
+
           <span class="num">Стоит по часам</span>
+
           <span class="num">Реально <span class="nw">$/м²</span></span>
+
           <span class="num">Цена этапа</span>
+
           <span class="num">Цена <span class="nw">$/м²</span></span>
+
           <span class="num">Эффективная ставка <span class="nw">$/ч</span></span>
+
           <span class="num">Можно ещё, ч</span>
+
           <span class="num">Дельта</span>
+
         </div>`;
+
+
 
       const body = rows.map(row => {
+
         const deltaClass = row.hours > 0 ? (row.delta >= 0 ? 'good' : 'bad') : '';
+
         return `
+
         <div class="stage-row">
+
           <span class="stage-name">${escapeHtml(row.stage.title)}</span>
+
           <span class="num">${formatDuration(row.hours)}</span>
+
           <span class="num">${row.realCost ? formatMoney(row.realCost) : '—'}</span>
+
           <span class="num">${row.realPerM2 !== null && row.realCost ? formatMoney(row.realPerM2) : '—'}</span>
+
           <span class="num">${row.pricePart ? formatMoney(row.pricePart) : '—'}</span>
+
           <span class="num">${row.pricePerM2 ? formatMoney(row.pricePerM2) : '—'}</span>
+
           <span class="num ${row.effRate !== null ? (row.effRate >= targetRate ? 'good' : 'bad') : ''}">${
+
             row.effRate !== null ? formatMoney(row.effRate) + '/ч' : '—'}</span>
+
           <span class="num ${row.hoursLeft !== null ? (row.hoursLeft >= 0 ? 'good' : 'bad') : ''}">${
+
             row.hoursLeft === null ? '—'
+
               : row.hoursLeft >= 0 ? formatHoursLeft(row.hoursLeft)
+
               : '−' + formatHoursLeft(-row.hoursLeft)}</span>
+
           <span class="num ${deltaClass}">${row.hours > 0 ? formatMoney(row.delta) : '—'}</span>
+
         </div>`;
+
       }).join('');
 
+
+
       const projectHours = calculateProjectHours(project.id);
+
       const stageHoursSum = rows.reduce((sum, row) => sum + row.hours, 0);
+
       const noStageHours = Math.max(0, projectHours - stageHoursSum);
+
       const noStageRow = noStageHours > 0.0001
+
         ? `
+
         <div class="stage-row">
+
           <span class="stage-name">Без этапа</span>
+
           <span class="num">${formatDuration(noStageHours)}</span>
+
           <span class="num">${formatMoney(noStageHours * targetRate)}</span>
+
           <span class="num">${area > 0 ? formatMoney((noStageHours * targetRate) / area) : '—'}</span>
+
           <span class="num">—</span>
+
           <span class="num">—</span>
+
           <span class="num">—</span>
+
           <span class="num">—</span>
+
           <span class="num">—</span>
+
         </div>`
+
         : '';
 
+
+
       const realTotal = projectHours * targetRate;
+
       const realPerM2Total = area > 0 ? (realTotal / area) : null;
+
       const pricePerM2Total = area > 0 ? (price / area) : null;
+
+
 
       const netTotal = price - expenses;
 
+
+
       const budgetHoursTotal = targetRate > 0 ? (netTotal / targetRate) : null;
 
+
+
       const hoursLeftTotal = budgetHoursTotal !== null ? (budgetHoursTotal - projectHours) : null;
+
       const totalRow = `
+
         <div class="stage-row total">
+
           <span>Итого</span>
+
           <span class="num">${formatDuration(projectHours)}</span>
+
           <span class="num">${formatMoney(realTotal)}</span>
+
           <span class="num">${realPerM2Total !== null ? formatMoney(realPerM2Total) : '—'}</span>
+
           <span class="num">${price ? formatMoney(price) : '—'}</span>
+
           <span class="num">${pricePerM2Total ? formatMoney(pricePerM2Total) : '—'}</span>
+
           <span class="num ${projectHours > 0 ? ((price - expenses) / projectHours >= targetRate ? 'good' : 'bad') : ''}">${
+
             projectHours > 0 ? formatMoney((price - expenses) / projectHours) + '/ч' : '—'}</span>
+
           <span class="num ${hoursLeftTotal !== null ? (hoursLeftTotal >= 0 ? 'good' : 'bad') : ''}">${
+
             hoursLeftTotal === null ? '—'
+
               : hoursLeftTotal >= 0 ? formatHoursLeft(hoursLeftTotal)
+
               : '−' + formatHoursLeft(-hoursLeftTotal)}</span>
+
           <span class="num ${projectHours > 0 ? (price - realTotal >= 0 ? 'good' : 'bad') : ''}">${
+
             projectHours > 0 ? formatMoney(price - realTotal) : '—'}</span>
+
         </div>`;
 
+
+
       let note;
+
       if (projectHours <= 0) {
+
         note = 'По проекту ещё нет записей времени — считать нечего.';
+
       } else {
+
         const perHour = (price - expenses) / projectHours;
+
         note = `По твоим часам проект должен стоить ${formatMoney(realTotal)} → ${formatMoney(realM2(realTotal, area))}/м² `
+
           + `(при цели $${targetRate}/ч). Ты продаёшь за ${price ? formatMoney(price) : '—'}`
+
           + `${price && pricePerM2Total ? ' → ' + formatMoney(pricePerM2Total) + '/м²' : ''}. `
+
           + `Фактически выходит ${formatMoney(perHour)}/ч: `
+
           + (price - realTotal >= 0 ? `запас ${formatMoney(price - realTotal)}.`
+
                                     : `недобор ${formatMoney(realTotal - price)}.`)
+
           + (budgetHoursTotal === null || budgetHoursTotal <= 0 ? ''
+
               : hoursLeftTotal >= 0
+
                 ? ` Хватит на ${formatHoursLeft(budgetHoursTotal)} при $${targetRate}/ч — `
+
                   + `можно отработать ещё ${formatHoursLeft(hoursLeftTotal)}.`
+
                 : ` Бюджет $${targetRate}/ч исчерпан: перебор ${formatHoursLeft(-hoursLeftTotal)} — `
+
                   + `чтобы выйти на $${targetRate}/ч, цена должна быть ${formatMoney(projectHours * targetRate + expenses)}.`);
+
       }
+
+
 
       return `<div class="stage-table">${head}${body}${noStageRow}${totalRow}</div>
+
         <div class="inline-note mobile-hint" style="margin-top: 6px;">Таблицу можно прокрутить вбок — все девять колонок сохраняются.</div>
+
         <div class="inline-note" style="margin-top: 10px">${escapeHtml(note)}</div>`;
+
     }
+
+
 
     function realM2(total, area) {
+
       return area > 0 ? (total / area) : 0;
+
     }
+
+
 
     // Распределение времени по тегам — тем же видом, что и по задачам:
+
     // полоса на тег, под ней задачи со своими часами.
+
     function buildTagBreakdownHtml(project) {
+
       const entries = state.timeEntries.filter(entry => entry.projectId === project.id);
+
       const totalHours = calculateProjectHours(project.id);
 
+
+
       if (entries.length === 0) {
+
         return '<div class="empty">По проекту ещё нет записей времени.</div>';
+
       }
 
+
+
       const groups = new Map();
+
       let noTagHours = 0;
 
+
+
       entries.forEach(entry => {
+
         const hours = Number(entry.durationHours) || 0;
+
         const task = entry.taskId ? state.tasks.find(item => item.id === entry.taskId) : null;
+
         const tags = getTaskTags(task);
+
         const name = task ? task.name : 'Без задачи';
+
         if (tags.length === 0) {
+
           noTagHours += hours;
+
           return;
+
         }
+
         tags.forEach(tag => {
+
           if (!groups.has(tag)) groups.set(tag, new Map());
+
           const bucket = groups.get(tag);
+
           const rowKey = entry.taskId || '__none__';
+
           const row = bucket.get(rowKey) || { name, hours: 0 };
+
           row.hours += hours;
+
           bucket.set(rowKey, row);
+
         });
+
       });
+
+
 
       if (groups.size === 0) {
+
         return '<div class="empty">У задач ещё нет тегов — отметьте их в карточке задачи или в шапке таймера, и здесь появится распределение по электрике, отделке и остальному.</div>';
+
       }
+
+
 
       const blockFor = (title, bucket, hours) => {
+
         const pct = totalHours > 0 ? (hours / totalHours) * 100 : 0;
+
         const rows = [...bucket.entries()]
+
           .map(([, row]) => ({ name: row.name, hours: row.hours }))
+
           .sort((a, b) => b.hours - a.hours);
+
         return `
+
           <div class="dist-stage">
+
             <span>${escapeHtml(title)}</span>
+
             <span class="dist-stage-hours">${formatDuration(hours)} · ${pct.toFixed(1)}%</span>
+
           </div>
+
           <div class="bar"><div class="bar-fill bar-fill-stage" style="width:${pct}%"></div></div>
+
           ${rows.map(row => {
+
             const rowPct = totalHours > 0 ? (row.hours / totalHours) * 100 : 0;
+
             return `
+
               <div class="dist-row dist-row-nested">
+
                 <div class="dist-label">
+
                   <span>${escapeHtml(row.name)}</span>
+
                   <span>${formatDuration(row.hours)} · ${rowPct.toFixed(1)}%</span>
+
                 </div>
+
                 <div class="bar"><div class="bar-fill" style="width:${rowPct}%"></div></div>
+
               </div>`;
+
           }).join('')}`;
+
       };
+
+
 
       const tagBlocks = [...groups.entries()]
+
         .map(([tag, bucket]) => {
+
           let sum = 0;
+
           bucket.forEach(row => { sum += row.hours; });
+
           return { tag, bucket, hours: sum };
+
         })
+
         .sort((a, b) => b.hours - a.hours)
+
         .map(item => blockFor(item.tag, item.bucket, item.hours))
+
         .join('');
 
+
+
       const noTagBlock = noTagHours > 0.0001
+
         ? blockFor('Без тега', new Map([['__none__', { name: 'Записи без задачи или без тега', hours: noTagHours }]]), noTagHours)
+
         : '';
 
+
+
       return `<div class="distribution">${tagBlocks}${noTagBlock}</div>
+
         <div class="inline-note" style="margin-top: 10px">Если у задачи несколько тегов, её часы входят в каждый тег — поэтому доли могут в сумме давать больше 100%. Всего по проекту ${formatDuration(totalHours)}.</div>`;
+
     }
+
+
 
     function buildTaskDistributionHtml(projectId, tasks) {
+
       const totalProjectHours = calculateProjectHours(projectId);
+
       const entries = state.timeEntries.filter(entry => entry.projectId === projectId);
 
+
+
       if (tasks.length === 0 && entries.length === 0) {
+
         return '<div class="empty">Нет задач для построения распределения времени.</div>';
+
       }
 
+
+
       // Собираем часы по этапам. Этап записи берётся от самой записи, иначе от её задачи,
+
       // иначе от проекта — тем же порядком, что и в журнале (getEntryStage).
+
       const groups = new Map();
+
       const addHours = (stageId, taskId, name, hours) => {
+
         const key = stageId || '__none__';
+
         if (!groups.has(key)) groups.set(key, new Map());
+
         const bucket = groups.get(key);
+
         const rowKey = taskId || '__none__';
+
         const row = bucket.get(rowKey) || { name, hours: 0 };
+
         row.hours += hours;
+
         bucket.set(rowKey, row);
+
       };
+
+
 
       entries.forEach(entry => {
+
         const stage = getEntryStage(entry);
+
         const task = entry.taskId ? state.tasks.find(item => item.id === entry.taskId) : null;
+
         addHours(stage, entry.taskId, task ? task.name : 'Без задачи', Number(entry.durationHours) || 0);
+
       });
+
+
 
       // Задачи без времени показываем в их этапе, чтобы список оставался полным.
+
       const project = getProjectById(projectId);
+
       tasks.forEach(task => {
+
         if (calculateTaskHours(task.id) > 0) return;
+
         const stage = task.stage ? normalizeStageId(task.stage)
+
           : (project && project.fallbackStage ? normalizeStageId(project.fallbackStage) : null);
+
         addHours(stage, task.id, task.name, 0);
+
       });
+
+
 
       const stageHours = key => {
+
         const bucket = groups.get(key || '__none__');
+
         if (!bucket) return 0;
+
         let sum = 0;
+
         bucket.forEach(row => { sum += row.hours; });
+
         return sum;
+
       };
+
+
 
       const stageBlock = (key, title) => {
+
         const hours = stageHours(key);
+
         const bucket = groups.get(key || '__none__') || new Map();
+
         const rows = [...bucket.entries()]
+
           .map(([rowKey, row]) => ({ rowKey, name: row.name, hours: row.hours }))
+
           .sort((a, b) => b.hours - a.hours);
+
         const pct = totalProjectHours > 0 ? (hours / totalProjectHours) * 100 : 0;
+
         return `
+
           <div class="dist-stage">
+
             <span>${escapeHtml(title)}</span>
+
             <span class="dist-stage-hours">${formatDuration(hours)} · ${pct.toFixed(1)}%</span>
+
           </div>
+
           <div class="bar">
+
             <div class="bar-fill bar-fill-stage" style="width:${pct}%"></div>
+
           </div>
+
           ${rows.map(row => {
+
             const rowPct = totalProjectHours > 0 ? (row.hours / totalProjectHours) * 100 : 0;
+
             return `
+
               <div class="dist-row dist-row-nested">
+
                 <div class="dist-label">
+
                   <span>${escapeHtml(row.name)}</span>
+
                   <span>${formatDuration(row.hours)} · ${rowPct.toFixed(1)}%</span>
+
                 </div>
+
                 <div class="bar">
+
                   <div class="bar-fill" style="width:${rowPct}%"></div>
+
                 </div>
+
               </div>
+
             `;
+
           }).join('')}
+
         `;
+
       };
+
+
 
       let body = '';
+
       PROJECT_STAGES.forEach(stage => {
+
         if (stageHours(stage.id) > 0) body += stageBlock(stage.id, stage.title);
+
       });
+
       if (stageHours(null) > 0) body += stageBlock(null, 'Без этапа');
 
+
+
       return `
+
         <div class="distribution">
+
           ${body}
+
           ${totalProjectHours === 0 ? '<div class="inline-note">Пока нет записей времени, поэтому все полосы равны 0%.</div>' : ''}
+
         </div>
+
         <div class="inline-note" style="margin-top: 8px;">Всего по проекту: ${formatDuration(totalProjectHours)} · полосы показывают долю от этого времени.</div>
+
       `;
+
     }
+
+
 
     function buildTimeEntryHtml(entry) {
+
       const task = entry.taskId ? state.tasks.find(item => item.id === entry.taskId) : null;
+
       const entryTags = getTaskTags(task);
+
       return `
+
         <div class="log-item">
+
           <div class="log-top">
+
             <div>
+
               <div class="task-title">${formatDuration(entry.durationHours)}</div>
+
               <div class="log-meta">
+
                 <span>Дата: <strong>${escapeHtml(formatDateTimeLocal(entry.startedAt))}</strong></span>
+
                 <span>Задача: <strong>${escapeHtml(task ? task.name : 'Без привязки')}</strong></span>
+
                 <span>Этап: <strong>${escapeHtml(getEntryStage(entry) ? stageTitle(getEntryStage(entry)) : 'без этапа')}${entryStageIsInherited(entry) ? ' (из задачи)' : ''}</strong></span>
+
                 ${entryTags.length ? `<span>Теги: <strong>${entryTags.map(tag => escapeHtml(tag)).join(', ')}</strong> (из задачи)</span>` : ''}
+
               </div>
+
             </div>
+
+
 
             <div class="log-actions">
+
               <button class="btn tiny" data-action="edit-time-entry" data-entry-id="${escapeHtml(entry.id)}">Изменить</button>
+
               <button class="btn tiny btn-danger" data-action="delete-time-entry" data-entry-id="${escapeHtml(entry.id)}">Удалить</button>
+
             </div>
+
           </div>
+
           <div class="task-meta">
+
             <span>Комментарий: ${escapeHtml(entry.comment || '—')}</span>
+
           </div>
+
         </div>
+
       `;
+
     }
+
+
 
     // Показать форму, в которую ушла правка: без прокрутки кнопка «Изменить»
+
     // в журнале выглядит неработающей — форма находится выше по странице.
+
     function focusFormForEdit(formId, cardEl) {
+
       document.querySelectorAll('.log-item.is-editing, .task-item.is-editing')
+
         .forEach(el => el.classList.remove('is-editing'));
+
       if (cardEl) cardEl.classList.add('is-editing');
 
+
+
       const form = document.getElementById(formId);
+
       if (!form) return;
+
       const box = form.closest('.box') || form;
+
       box.classList.remove('form-flash');
+
       void box.offsetWidth;
+
       box.classList.add('form-flash');
+
       window.setTimeout(() => box.classList.remove('form-flash'), 1800);
+
       // Прокрутка мгновенная: плавная в части браузеров не срабатывает вовсе
+
       form.scrollIntoView({ block: 'center' });
+
     }
+
+
 
     function bindProjectDetailEvents(projectId) {
+
       const taskForm = document.getElementById('taskForm');
+
       const timeEntryForm = document.getElementById('timeEntryForm');
 
+
+
       document.getElementById('archiveProjectBtn')?.addEventListener('click', () => {
+
         toggleProjectArchive(projectId);
+
       });
+
+
 
       document.getElementById('deleteProjectBtn')?.addEventListener('click', () => {
+
         deleteProject(projectId);
+
       });
+
+
 
       // Правка расходов живёт в форме проекта: кнопка грузит туда этот проект и ставит курсор на сумму.
+
       document.getElementById('addExpenseJumpBtn')?.addEventListener('click', () => {
+
         fillProjectFormForEdit(projectId);
+
         focusFormForEdit('projectForm', null);
+
         const dateEl = document.getElementById('expenseDate');
+
         if (dateEl) dateEl.value = todayDateValue();
+
         document.getElementById('expenseAmount')?.focus({ preventScroll: true });
+
       });
+
+
 
       document.getElementById('resetTaskFormBtn')?.addEventListener('click', () => {
+
         resetTaskForm();
+
       });
+
+
 
       // Теги: клик по чипу включает/выключает, свой тег добавляется в общий список.
+
       const tagChipsBox = document.getElementById('taskTagChips');
+
       tagChipsBox?.addEventListener('click', (event) => {
+
         const chip = event.target.closest('.tag-chip');
+
         if (!chip || !tagChipsBox.contains(chip)) return;
+
         chip.classList.toggle('selected');
+
         chip.setAttribute('aria-pressed', chip.classList.contains('selected') ? 'true' : 'false');
+
       });
+
+
 
       const addTagFromInput = () => {
+
         const input = document.getElementById('taskTagNewInput');
+
         if (!input) return;
-        const tag = normalizeTag(input.value);
+
+        const tag = registerTag(input.value);
         if (!tag) return;
-        if (!getTagOptions().includes(tag)) {
-          state.settings.tagOptions = [...(state.settings.tagOptions || []), tag];
-          saveState();
-        }
+
         const selected = getSelectedTaskTags();
+
         if (!selected.includes(tag)) selected.push(tag);
+
         renderTaskTagChips(selected);
+
         input.value = '';
+
         input.focus();
+
       };
 
+
+
       document.getElementById('taskTagAddBtn')?.addEventListener('click', addTagFromInput);
+
       document.getElementById('taskTagNewInput')?.addEventListener('keydown', (event) => {
+
         if (event.key === 'Enter') {
+
           event.preventDefault();
+
           addTagFromInput();
+
         } else if (event.key === 'Escape') {
+
           event.target.value = '';
+
         }
+
       });
+
+
 
       document.getElementById('resetTimeEntryFormBtn')?.addEventListener('click', () => {
+
         resetTimeEntryForm();
+
       });
+
+
 
       taskForm?.addEventListener('submit', handleTaskSubmit);
+
       timeEntryForm?.addEventListener('submit', handleTimeEntrySubmit);
 
+
+
       document.querySelectorAll('[data-action="start-timer"]').forEach(button => {
+
         button.addEventListener('click', () => startTimer(button.dataset.taskId));
+
       });
+
+
 
       document.querySelectorAll('[data-action="stop-timer"]').forEach(button => {
+
         button.addEventListener('click', () => stopTimer(button.dataset.taskId));
+
       });
+
+
 
       document.querySelectorAll('[data-action="edit-task"]').forEach(button => {
+
         button.addEventListener('click', () => {
+
           state.editingTaskId = button.dataset.taskId;
+
           fillTaskFormForEdit(state.editingTaskId);
+
           focusFormForEdit('taskForm', button.closest('.task-item'));
+
         });
+
       });
+
+
 
       document.querySelectorAll('[data-action="delete-task"]').forEach(button => {
+
         button.addEventListener('click', () => deleteTask(button.dataset.taskId));
+
       });
+
+
 
       // Теги в карточке задачи: кнопка раскрывает чипы, клик по чипу сразу сохраняет.
+
       document.querySelectorAll('[data-action="toggle-task-tags"]').forEach(button => {
+
         button.addEventListener('click', () => {
+
           const card = button.closest('.task-item');
+
           const editor = card ? card.querySelector('[data-task-tag-editor]') : null;
+
           if (!editor) return;
+
           const willOpen = editor.classList.contains('hidden');
+
           document.querySelectorAll('[data-task-tag-editor]').forEach(el => el.classList.add('hidden'));
+
           document.querySelectorAll('[data-action="toggle-task-tags"]').forEach(btn => { btn.textContent = 'Теги ▾'; });
+
           editor.classList.toggle('hidden', !willOpen);
+
           button.textContent = willOpen ? 'Готово' : 'Теги ▾';
+
           if (willOpen) {
+
             editor.scrollIntoView({ block: 'nearest' });
+
           } else {
+
             // закрыли — пересобираем детали, чтобы блок «Время по тегам» показал новые часы
+
             renderProjectDetails();
+
           }
+
         });
+
       });
+
+
 
       document.querySelectorAll('[data-task-tag-editor]').forEach(editor => {
+
         const task = state.tasks.find(item => item.id === editor.dataset.taskTagEditor);
+
         if (!task) return;
+
         renderInlineTagEditor(editor, task);
 
+
+
         const input = editor.querySelector('.tag-inline-input');
+
         const addInlineTag = () => {
-          const tag = normalizeTag(input ? input.value : '');
+
+          const tag = registerTag(input ? input.value : '');
           if (!tag) return;
-          if (!getTagOptions().includes(tag)) {
-            state.settings.tagOptions = [...(state.settings.tagOptions || []), tag];
-          }
+
           const tags = getTaskTags(task);
+
           if (!tags.includes(tag)) task.tags = [...tags, tag];
+
           task.updatedAt = new Date().toISOString();
+
           saveState();
+
           if (input) input.value = '';
+
           renderInlineTagEditor(editor, task);
+
           updateTaskTagPills(task.id);
+
         };
 
+
+
         editor.querySelector('[data-action="add-task-tag"]')?.addEventListener('click', addInlineTag);
+
         input?.addEventListener('keydown', (event) => {
+
           if (event.key === 'Enter') {
+
             event.preventDefault();
+
             addInlineTag();
+
           } else if (event.key === 'Escape') {
+
             input.value = '';
+
           }
+
         });
+
       });
+
+
 
       document.querySelectorAll('[data-action="edit-time-entry"]').forEach(button => {
+
         button.addEventListener('click', () => {
+
           state.editingTimeEntryId = button.dataset.entryId;
+
           fillTimeEntryFormForEdit(state.editingTimeEntryId);
+
           focusFormForEdit('timeEntryForm', button.closest('.log-item'));
+
         });
+
       });
+
+
 
       document.querySelectorAll('[data-action="delete-time-entry"]').forEach(button => {
+
         button.addEventListener('click', () => deleteTimeEntry(button.dataset.entryId));
+
       });
+
     }
+
+
 
     // Строки расходов, которые сейчас редактируются в форме проекта (ещё не сохранены).
+
     let projectFormExpenses = [];
+
     let projectFormExpensesHadItems = false;
 
+
+
     function resetProjectForm() {
+
       document.getElementById('projectForm').reset();
+
       document.getElementById('projectId').value = '';
+
       document.getElementById('projectPrice').value = '0';
+
       document.getElementById('projectExpenses').value = '0';
+
       projectFormExpenses = [];
+
       projectFormExpensesHadItems = false;
+
       const expenseDateReset = document.getElementById('expenseDate');
+
       if (expenseDateReset) expenseDateReset.value = todayDateValue();
+
       const expenseAmountReset = document.getElementById('expenseAmount');
+
       if (expenseAmountReset) expenseAmountReset.value = '';
+
       const expenseCommentReset = document.getElementById('expenseComment');
+
       if (expenseCommentReset) expenseCommentReset.value = '';
+
       renderProjectExpenseList();
+
       document.getElementById('projectArea').value = '';
+
       document.getElementById('projectFallbackStage').value = '';
+
       // список этапов берём из PROJECT_STAGES, чтобы он не разъезжался с формой
+
       PROJECT_STAGES.forEach(stage => {
+
         const name = stage.id.charAt(0).toUpperCase() + stage.id.slice(1);
+
         const box = document.getElementById('stage' + name);
+
         const rate = document.getElementById('stageRate' + name);
+
         if (box) box.checked = false;
+
         if (rate) rate.value = '';
+
       });
+
       document.getElementById('projectStatus').value = 'active';
+
       document.getElementById('projectFormTitle').textContent = 'Новый проект';
+
     }
+
+
+
 
 
     // Живой список расходов в форме проекта: добавление/удаление без перезагрузки страницы.
+
     function renderProjectExpenseList() {
+
       const listEl = document.getElementById('expenseList');
+
       if (!listEl) return;
+
       const items = [...projectFormExpenses]
+
         .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+
       const total = items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
 
+
+
       listEl.innerHTML = items.length === 0
+
         ? '<div class="inline-note">Расходов по датам пока нет — можно вписать одной суммой в поле выше.</div>'
+
         : items.map(item => `
+
             <div class="expense-item">
+
               <span class="expense-date">${formatExpenseDate(item.date)}</span>
+
               <span class="expense-amount">${formatMoney(Number(item.amount) || 0)}</span>
+
               <span class="expense-comment">${escapeHtml(item.comment || '')}</span>
+
               <button class="btn tiny btn-danger" type="button" data-remove-expense="${escapeHtml(item.id || '')}">×</button>
+
             </div>`).join('')
+
           + `<div class="expense-item total"><span>Итого</span><span class="expense-amount">${formatMoney(total)}</span><span>${items.length} шт.</span><span></span></div>`;
 
+
+
       const totalInput = document.getElementById('projectExpenses');
+
       if (totalInput) {
+
         if (items.length > 0) {
+
           totalInput.value = String(Math.round(total * 100) / 100);
+
           totalInput.readOnly = true;
+
           totalInput.title = 'Считается по расходам по датам';
+
         } else {
+
           totalInput.readOnly = false;
+
           totalInput.title = '';
+
           if (projectFormExpensesHadItems) totalInput.value = '0';
+
         }
+
       }
+
       projectFormExpensesHadItems = items.length > 0;
+
     }
+
+
 
     // Добавление расхода из формы: дата по умолчанию — сегодня, можно выбрать любую.
+
     function addExpenseFromForm() {
+
       const dateEl = document.getElementById('expenseDate');
+
       const amountEl = document.getElementById('expenseAmount');
+
       const commentEl = document.getElementById('expenseComment');
+
       if (!dateEl || !amountEl) return;
+
       const amount = Number(String(amountEl.value || '').replace(',', '.'));
+
       if (!(amount > 0)) {
+
         amountEl.focus();
+
         return;
+
       }
+
       if (!dateEl.value) dateEl.value = todayDateValue();
+
       const totalInput = document.getElementById('projectExpenses');
+
       // Прежняя сумма «одной строкой» раньше не датирована — переносим её в запись, чтобы не потерять.
+
       if (projectFormExpenses.length === 0 && totalInput) {
+
         const legacy = Number(totalInput.value) || 0;
+
         if (legacy > 0) {
+
           projectFormExpenses.push({
+
             id: generateId('expense'),
+
             date: todayDateValue(),
+
             amount: legacy,
+
             comment: 'прежняя сумма без даты',
+
             createdAt: new Date().toISOString()
+
           });
+
         }
+
       }
+
       projectFormExpenses.push({
+
         id: generateId('expense'),
+
         date: String(dateEl.value).slice(0, 10),
+
         amount,
+
         comment: (commentEl.value || '').trim(),
+
         createdAt: new Date().toISOString()
+
       });
+
       amountEl.value = '';
+
       if (commentEl) commentEl.value = '';
+
       renderProjectExpenseList();
+
       amountEl.focus({ preventScroll: true });
+
     }
+
+
 
     function fillProjectFormForEdit(projectId) {
+
       const project = getProjectById(projectId);
+
       if (!project) return;
+
+
 
       document.getElementById('projectId').value = project.id;
+
       document.getElementById('projectName').value = safeText(project.name);
+
       document.getElementById('projectPrice').value = Number(project.price) || 0;
+
       projectFormExpenses = getProjectExpenseItems(project).map(item => ({ ...item }));
+
       projectFormExpensesHadItems = false;
+
       document.getElementById('projectExpenses').value = Number(project.expenses) || 0;
+
       renderProjectExpenseList();
+
       const expenseDateFill = document.getElementById('expenseDate');
+
       if (expenseDateFill) expenseDateFill.value = todayDateValue();
+
       const expenseAmountFill = document.getElementById('expenseAmount');
+
       if (expenseAmountFill) expenseAmountFill.value = '';
+
       const expenseCommentFill = document.getElementById('expenseComment');
+
       if (expenseCommentFill) expenseCommentFill.value = '';
+
       document.getElementById('projectArea').value = project.area ? Number(project.area) : '';
+
       document.getElementById('projectFallbackStage').value = project.fallbackStage || '';
+
       const stages = Array.isArray(project.stages) ? project.stages : [];
+
       PROJECT_STAGES.forEach(stage => {
+
         const name = stage.id.charAt(0).toUpperCase() + stage.id.slice(1);
+
         document.getElementById('stage' + name).checked = stages.includes(stage.id);
+
         const rate = getStageRate(project, stage.id);
+
         document.getElementById('stageRate' + name).value = rate ? rate : '';
+
       });
+
       document.getElementById('projectStatus').value = safeText(project.status);
+
       document.getElementById('projectDescription').value = safeText(project.description || '');
+
       document.getElementById('projectFormTitle').textContent = 'Редактирование проекта';
+
     }
+
+
 
     function resetTaskForm() {
+
       state.editingTaskId = null;
+
       const form = document.getElementById('taskForm');
+
       if (!form) return;
+
       form.reset();
+
       document.getElementById('taskId').value = '';
+
       document.getElementById('taskStatus').value = 'active';
+
       if (document.getElementById('taskStage')) document.getElementById('taskStage').value = '';
+
       renderTaskTagChips([]);
+
       document.getElementById('taskFormTitle').textContent = 'Задачи проекта';
+
     }
+
+
 
     function fillTaskFormForEdit(taskId) {
+
       const titleElement = document.getElementById('taskFormTitle');
+
       if (!titleElement) return;
+
+
 
       if (!taskId) {
+
         titleElement.textContent = 'Задачи проекта';
+
         // чипы являются на новую задачу — иначе форма открывается без тегов
+
         renderTaskTagChips([]);
+
         return;
+
       }
+
+
 
       const task = state.tasks.find(item => item.id === taskId);
+
       if (!task) return;
 
+
+
       document.getElementById('taskId').value = task.id;
+
       document.getElementById('taskName').value = safeText(task.name);
+
       document.getElementById('taskStatus').value = safeText(task.status);
+
       document.getElementById('taskEstimateHours').value = task.estimateHours ?? '';
+
       if (document.getElementById('taskStage')) document.getElementById('taskStage').value = task.stage || '';
+
       renderTaskTagChips(getTaskTags(task));
+
       titleElement.textContent = 'Редактирование задачи';
+
     }
+
+
 
     function resetTimeEntryForm() {
+
       state.editingTimeEntryId = null;
+
       const form = document.getElementById('timeEntryForm');
+
       if (!form) return;
+
       form.reset();
+
       document.getElementById('timeEntryId').value = '';
+
       document.getElementById('timeEntryStartedAt').value = formatDateInputValue(new Date().toISOString());
+
       document.getElementById('timeEntryHours').value = '';
+
       document.getElementById('timeEntryMinutes').value = '';
+
       if (document.getElementById('timeEntryStage')) document.getElementById('timeEntryStage').value = '';
+
       document.getElementById('timeEntryComment').value = '';
+
       document.getElementById('timeEntryFormTitle').textContent = 'Журнал времени';
+
     }
+
+
 
     function fillTimeEntryFormForEdit(entryId) {
+
       const titleElement = document.getElementById('timeEntryFormTitle');
+
       if (!titleElement) return;
 
+
+
       if (!entryId) {
+
         titleElement.textContent = 'Журнал времени';
+
         resetTimeEntryFormDefaultsOnly();
+
         return;
+
       }
+
+
 
       const entry = state.timeEntries.find(item => item.id === entryId);
+
       if (!entry) return;
 
+
+
       document.getElementById('timeEntryId').value = entry.id;
+
       document.getElementById('timeEntryStartedAt').value = formatDateInputValue(entry.startedAt);
+
       const totalMinutes = Math.round((Number(entry.durationHours) || 0) * 60);
+
       document.getElementById('timeEntryHours').value = Math.floor(totalMinutes / 60);
+
       document.getElementById('timeEntryMinutes').value = totalMinutes % 60;
+
       document.getElementById('timeEntryTaskId').value = entry.taskId || '';
+
       if (document.getElementById('timeEntryStage')) document.getElementById('timeEntryStage').value = entry.stage || '';
+
       document.getElementById('timeEntryComment').value = safeText(entry.comment || '');
+
       document.getElementById('timeEntryFormTitle').textContent = 'Редактирование записи времени';
+
     }
+
+
 
     function resetTimeEntryFormDefaultsOnly() {
+
       const startedAt = document.getElementById('timeEntryStartedAt');
+
       if (startedAt && !startedAt.value) {
+
         startedAt.value = formatDateInputValue(new Date().toISOString());
+
       }
+
     }
+
+
 
     function handleProjectSubmit(event) {
+
       event.preventDefault();
+
+
 
       const id = document.getElementById('projectId').value.trim();
+
       const name = document.getElementById('projectName').value.trim();
+
       const price = Number(document.getElementById('projectPrice').value);
+
       const expenseItems = projectFormExpenses
+
         .map(item => ({
+
           id: item.id || generateId('expense'),
+
           date: String(item.date || todayDateValue()).slice(0, 10),
+
           amount: Number(item.amount) || 0,
+
           comment: String(item.comment || '').trim(),
+
           createdAt: item.createdAt || new Date().toISOString()
+
         }))
+
         .filter(item => item.amount > 0);
+
       const expenses = expenseItems.length > 0
+
         ? expenseItems.reduce((sum, item) => sum + item.amount, 0)
+
         : Math.max(0, Number(document.getElementById('projectExpenses').value) || 0);
+
       const area = Number(document.getElementById('projectArea').value) || 0;
+
       const stages = [];
+
       const stageRates = {};
+
       PROJECT_STAGES.forEach(stage => {
+
         const name = stage.id.charAt(0).toUpperCase() + stage.id.slice(1);
+
         if (document.getElementById('stage' + name).checked) {
+
           stages.push(stage.id);
+
           stageRates[stage.id] = Number(document.getElementById('stageRate' + name).value) || 0;
+
         }
+
       });
+
       const fallbackStage = document.getElementById('projectFallbackStage').value || null;
+
       const status = document.getElementById('projectStatus').value;
+
       const description = document.getElementById('projectDescription').value.trim();
 
+
+
       if (!name) {
+
         alert('Введите название проекта.');
+
         return;
+
       }
+
+
 
       if (price < 0 || expenses < 0 || area < 0) {
+
         alert('Стоимость, расходы и площадь не могут быть отрицательными.');
+
         return;
+
       }
+
+
 
       const now = new Date().toISOString();
 
+
+
       if (id) {
+
         const project = getProjectById(id);
+
         if (!project) return;
 
+
+
         project.name = name;
+
         project.price = price;
+
         project.expenseItems = expenseItems;
+
         project.expenses = expenses;
+
         project.area = area;
+
         project.stages = stages;
+
         project.stageRates = stageRates;
+
         project.fallbackStage = fallbackStage;
+
         project.status = status;
+
         project.description = description;
+
         project.updatedAt = now;
+
       } else {
+
         const newProject = {
+
           id: generateId('project'),
+
           name,
+
           price,
+
           expenses,
+
           expenseItems,
+
           area,
+
           stages,
+
           stageRates,
+
           fallbackStage,
+
           status,
+
           description,
+
           createdAt: now,
+
           updatedAt: now
+
         };
+
         state.projects.push(newProject);
+
         state.selectedProjectId = newProject.id;
+
       }
+
+
 
       saveState();
+
       renderAll();
+
       fillProjectFormForEdit(state.selectedProjectId);
+
     }
 
+
+
     function handleTaskSubmit(event) {
+
       event.preventDefault();
 
+
+
       const project = getProjectById(state.selectedProjectId);
+
       if (!project) return;
 
+
+
       const id = document.getElementById('taskId').value.trim();
+
       const name = document.getElementById('taskName').value.trim();
+
       const status = document.getElementById('taskStatus').value;
+
       const stage = document.getElementById('taskStage')?.value || null;
+
       const tags = getSelectedTaskTags();
+
       const estimateRaw = document.getElementById('taskEstimateHours').value.trim();
+
       const estimateHours = estimateRaw === '' ? null : Number(estimateRaw);
 
+
+
       if (!name) {
+
         alert('Введите название задачи.');
+
         return;
+
       }
 
+
+
       if (estimateHours !== null && estimateHours < 0) {
+
         alert('Оценка времени не может быть отрицательной.');
+
         return;
+
       }
+
+
 
       const now = new Date().toISOString();
 
+
+
       if (id) {
+
         const task = state.tasks.find(item => item.id === id);
+
         if (!task) return;
 
+
+
         task.name = name;
+
         task.status = status;
+
         task.stage = stage;
+
         task.tags = tags;
+
         task.estimateHours = estimateHours;
+
         task.updatedAt = now;
+
       } else {
+
         state.tasks.push({
+
           id: generateId('task'),
+
           projectId: project.id,
+
           name,
+
           status,
+
           stage,
+
           tags,
+
           estimateHours,
+
           createdAt: now,
+
           updatedAt: now
+
         });
+
       }
+
+
 
       state.editingTaskId = null;
+
       saveState();
+
       renderAll();
+
       resetTaskForm();
+
     }
+
+
 
     // Ввод своей задачи прямо в журнале времени
+
     function setEntryNewTaskMode(on) {
+
       const input = document.getElementById('timeEntryNewTaskInput');
+
       if (!input) return;
+
       input.classList.toggle('hidden', !on);
+
       if (on) { input.value = ''; input.focus(); }
+
     }
 
+
+
     document.addEventListener('change', (event) => {
+
       if (event.target && event.target.id === 'timeEntryTaskId') {
+
         setEntryNewTaskMode(event.target.value === '__new__');
+
       }
+
     });
+
+
 
     document.addEventListener('keydown', (event) => {
+
       if (event.target && event.target.id === 'timeEntryNewTaskInput' && event.key === 'Escape') {
+
         const select = document.getElementById('timeEntryTaskId');
+
         setEntryNewTaskMode(false);
+
         if (select) select.value = '';
+
       }
+
     });
 
+
+
     function handleTimeEntrySubmit(event) {
+
       event.preventDefault();
 
+
+
       const project = getProjectById(state.selectedProjectId);
+
       if (!project) return;
 
+
+
       const id = document.getElementById('timeEntryId').value.trim();
+
       const startedAt = document.getElementById('timeEntryStartedAt').value;
+
       const hoursValue = Number(document.getElementById('timeEntryHours').value || 0);
+
       const minutesValue = Number(document.getElementById('timeEntryMinutes').value || 0);
+
       if (Number.isNaN(hoursValue) || Number.isNaN(minutesValue) || hoursValue < 0 || minutesValue < 0 || minutesValue > 59) {
+
         alert('Часы — целое число, минуты — от 0 до 59.');
+
         return;
+
       }
+
       const durationHours = hoursValue + minutesValue / 60;
+
       let taskId = document.getElementById('timeEntryTaskId').value || null;
+
       if (taskId === '__new__') {
+
         const nameInput = document.getElementById('timeEntryNewTaskInput');
+
         const newName = (nameInput ? nameInput.value : '').trim();
+
         if (!newName) {
+
           alert('Впишите название новой задачи.');
+
           return;
+
         }
+
         const nowIso = new Date().toISOString();
+
         const createdTask = {
+
           id: generateId('task'),
+
           projectId: project.id,
+
           name: newName,
+
           status: 'active',
+
           stage: document.getElementById('timeEntryStage')?.value || null,
+
           estimateHours: null,
+
           createdAt: nowIso,
+
           updatedAt: nowIso
+
         };
+
         state.tasks.push(createdTask);
+
         taskId = createdTask.id;
+
       }
+
       const stage = document.getElementById('timeEntryStage')?.value || null;
+
       const comment = document.getElementById('timeEntryComment').value.trim();
 
+
+
       if (!startedAt) {
+
         alert('Укажите дату и время начала.');
+
         return;
+
       }
+
+
 
       if (Number.isNaN(durationHours) || durationHours < 0) {
+
         alert('Длительность должна быть неотрицательной.');
+
         return;
+
       }
 
+
+
       if (taskId) {
+
         const task = state.tasks.find(item => item.id === taskId && item.projectId === project.id);
+
         if (!task) {
+
           alert('Выбранная задача не принадлежит текущему проекту.');
+
           return;
+
         }
+
       }
+
+
 
       const isoStartedAt = new Date(startedAt).toISOString();
 
+
+
       if (id) {
+
         const entry = state.timeEntries.find(item => item.id === id);
+
         if (!entry) return;
 
+
+
         entry.projectId = project.id;
+
         entry.taskId = taskId;
+
         entry.stage = stage;
+
         entry.startedAt = isoStartedAt;
+
         entry.durationHours = durationHours;
+
         entry.comment = comment;
+
         entry.updatedAt = new Date().toISOString();
+
       } else {
+
         state.timeEntries.push({
+
           id: generateId('timeEntry'),
+
           projectId: project.id,
+
           taskId,
+
           stage,
+
           startedAt: isoStartedAt,
+
           durationHours,
+
           comment,
+
           createdAt: new Date().toISOString(),
+
           updatedAt: new Date().toISOString(),
+
           source: 'manual'
+
         });
+
       }
+
+
 
       state.editingTimeEntryId = null;
+
       saveState();
+
       renderAll();
+
       resetTimeEntryForm();
+
     }
+
+
 
     function toggleProjectArchive(projectId) {
+
       const project = getProjectById(projectId);
+
       if (!project) return;
+
+
 
       project.status = project.status === 'archived' ? 'active' : 'archived';
+
       project.updatedAt = new Date().toISOString();
 
+
+
       saveState();
+
       renderAll();
+
       fillProjectFormForEdit(projectId);
+
     }
+
+
 
     function deleteProject(projectId) {
+
       const project = getProjectById(projectId);
+
       if (!project) return;
+
+
 
       const confirmed = confirm(`Удалить проект "${project.name}"?\nБудут удалены также все его задачи и записи времени.`);
+
       if (!confirmed) return;
+
+
 
       if (state.activeTimer && state.activeTimer.projectId === projectId) {
+
         state.activeTimer = null;
+
       }
+
+
 
       state.projects = state.projects.filter(item => item.id !== projectId);
+
       state.tasks = state.tasks.filter(item => item.projectId !== projectId);
+
       state.timeEntries = state.timeEntries.filter(entry => entry.projectId !== projectId);
 
+
+
       if (state.selectedProjectId === projectId) {
+
         state.selectedProjectId = state.projects[0]?.id || null;
+
       }
 
+
+
       saveState();
+
       renderAll();
+
       resetProjectForm();
+
     }
+
+
 
     function deleteTask(taskId) {
+
       const task = state.tasks.find(item => item.id === taskId);
+
       if (!task) return;
+
+
 
       const relatedEntriesCount = getTimeEntriesByTaskId(taskId).length;
+
       const confirmed = confirm(`Удалить задачу "${task.name}"?\nЗаписей времени, привязанных к задаче: ${relatedEntriesCount}. Они останутся в проекте, но будут отвязаны от задачи.`);
+
       if (!confirmed) return;
+
+
 
       if (state.activeTimer && state.activeTimer.taskId === taskId) {
+
         stopTimer(taskId, true);
+
       }
+
+
 
       state.timeEntries.forEach(entry => {
+
         if (entry.taskId === taskId) {
+
           entry.taskId = null;
+
           entry.updatedAt = new Date().toISOString();
+
         }
+
       });
+
+
 
       state.tasks = state.tasks.filter(item => item.id !== taskId);
+
       if (state.editingTaskId === taskId) {
+
         state.editingTaskId = null;
+
       }
 
+
+
       saveState();
+
       renderAll();
+
       resetTaskForm();
+
     }
+
+
 
     function deleteTimeEntry(entryId) {
+
       const entry = state.timeEntries.find(item => item.id === entryId);
+
       if (!entry) return;
 
+
+
       const confirmed = confirm('Удалить эту запись времени?');
+
       if (!confirmed) return;
 
+
+
       state.timeEntries = state.timeEntries.filter(item => item.id !== entryId);
+
       if (state.editingTimeEntryId === entryId) {
+
         state.editingTimeEntryId = null;
+
       }
 
+
+
       saveState();
+
       renderAll();
+
       resetTimeEntryForm();
+
     }
+
+
 
     function startTimer(taskId, stage) {
+
       const task = state.tasks.find(item => item.id === taskId);
+
       if (!task) return;
 
+
+
       const project = getProjectById(task.projectId);
+
       if (!project) return;
 
+
+
       if (state.activeTimer) {
+
         const sameTask = state.activeTimer.taskId === taskId && state.activeTimer.projectId === project.id;
+
         if (sameTask) {
+
           alert('Таймер для этой задачи уже запущен.');
+
           return;
+
         }
+
+
 
         const shouldReplace = confirm('Сейчас уже запущен другой таймер. Остановить его и записать время?');
+
         if (!shouldReplace) return;
+
         stopActiveTimer(true);
+
       }
 
+
+
       const nowIso = new Date().toISOString();
+
       state.activeTimer = {
+
         projectId: project.id,
+
         taskId: task.id,
+
         stage: stage || task.stage || null,
+
         startedAt: nowIso,
+
         segmentStartedAt: nowIso,
+
         accumulatedMs: 0,
+
         paused: false
+
       };
 
+
+
       saveState();
+
       renderAll();
+
     }
+
+
 
     // Таймер можно вести и без задачи — тогда запись ложится на проект целиком.
+
     function startProjectTimer(projectId, stage) {
+
       const project = getProjectById(projectId);
+
       if (!project) return;
 
+
+
       if (state.activeTimer) {
+
         const shouldReplace = confirm('Сейчас уже запущен таймер. Остановить его и записать время?');
+
         if (!shouldReplace) return;
+
         stopActiveTimer(true);
+
       }
+
+
 
       const nowIso = new Date().toISOString();
+
       state.activeTimer = {
+
         projectId: project.id,
+
         taskId: null,
+
         stage: stage || null,
+
         startedAt: nowIso,
+
         segmentStartedAt: nowIso,
+
         accumulatedMs: 0,
+
         paused: false
+
       };
 
+
+
       saveState();
+
       renderAll();
+
     }
+
+
 
     function stopActiveTimer(silent = false) {
+
       if (!state.activeTimer) {
+
         if (!silent) alert('Активный таймер не найден.');
+
         return;
+
       }
 
+
+
       const timer = state.activeTimer;
+
       // Пауза не входит в запись: берём отработанное время, а не разницу старт-стоп.
+
       const durationHours = getTimerElapsedHours(timer);
 
+
+
       state.timeEntries.push({
+
         id: generateId('timeEntry'),
+
         projectId: timer.projectId,
+
         taskId: timer.taskId || null,
+
         stage: timer.stage || null,
+
         startedAt: new Date(timer.startedAt).toISOString(),
+
         durationHours,
+
         comment: 'Запись создана таймером',
+
         createdAt: new Date().toISOString(),
+
         updatedAt: new Date().toISOString(),
+
         source: 'timer'
+
       });
 
+
+
       state.activeTimer = null;
+
       saveState();
+
       renderAll();
+
     }
+
+
 
     // Совместимость с кнопками «Остановить» внутри задач.
+
     function stopTimer(taskId, silent = false) {
+
       if (!state.activeTimer || (taskId && state.activeTimer.taskId !== taskId)) {
+
         if (!silent) alert('Активный таймер для этой задачи не найден.');
+
         return;
+
       }
+
       stopActiveTimer(true);
+
     }
+
+
 
     // ---- Быстрый таймер в шапке
+
     function formatClock(elapsedHours) {
+
       const totalSeconds = Math.max(0, Math.floor((Number(elapsedHours) || 0) * 3600));
+
       const hours = Math.floor(totalSeconds / 3600);
+
       const minutes = Math.floor((totalSeconds % 3600) / 60);
+
       const seconds = totalSeconds % 60;
+
       return `${hours}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+
     }
+
+
 
     function renderQuickTimer() {
+
       const clock = document.getElementById('quickClock');
+
       const play = document.getElementById('quickTimerBtn');
+
       const pause = document.getElementById('quickPauseBtn');
+
       if (!clock || !play) return;
 
+
+
       const timer = getActiveTimerInfo();
+
       if (timer) {
+
         clock.textContent = formatClock(timer.elapsedHours);
+
         clock.classList.toggle('paused', timer.paused);
+
         play.textContent = '■';
+
         play.className = 'quick-play running';
+
         play.title = 'Остановить и записать время';
+
         if (pause) {
+
           pause.classList.remove('hidden');
+
           pause.textContent = timer.paused ? '▶' : 'II';
+
           pause.className = 'quick-play quick-pause' + (timer.paused ? ' running' : '');
+
           pause.title = timer.paused ? 'Продолжить' : 'Пауза (время не идёт)';
+
         }
+
       } else {
+
         clock.textContent = '0:00:00';
+
         clock.classList.remove('paused');
+
         play.textContent = '▶';
+
         play.className = 'quick-play';
+
         play.title = 'Запустить таймер';
+
         if (pause) {
+
           pause.classList.add('hidden');
+
           pause.textContent = 'II';
+
         }
+
       }
+
     }
+
+
 
     function setQuickNewTaskMode(on) {
+
       quickNewTaskMode = Boolean(on);
+
       const select = document.getElementById('quickTaskSelect');
+
       const input = document.getElementById('quickNewTaskInput');
+
       if (!select || !input) return;
+
       select.classList.toggle('hidden', quickNewTaskMode);
+
       input.classList.toggle('hidden', !quickNewTaskMode);
+
       if (quickNewTaskMode) {
+
         // теги прошлой задачи к новой не относятся
+
         quickPendingTags = [];
+
         input.value = '';
+
         input.focus();
+
       }
+
       renderQuickTagSelect();
+
     }
+
+
 
     // Создаёт задачу из того, что вписали в шапке; по желанию сразу запускает таймер.
+
     function createQuickTask(startNow) {
+
       const projectId = document.getElementById('quickProjectSelect')?.value;
+
       const project = getProjectById(projectId);
+
       const input = document.getElementById('quickNewTaskInput');
+
       const name = (input ? input.value : '').trim();
 
+
+
       if (!project) {
+
         alert('Сначала выберите проект.');
+
         return null;
+
       }
+
       if (!name) {
+
         alert('Впишите название задачи.');
+
         return null;
+
       }
+
+
 
       const now = new Date().toISOString();
+
       const stage = document.getElementById('quickStageSelect')?.value || null;
+
       const task = {
+
         id: generateId('task'),
+
         projectId: project.id,
+
         name,
+
         status: 'active',
+
         stage,
+
         tags: quickPendingTags.slice(),
+
         estimateHours: null,
+
         createdAt: now,
+
         updatedAt: now
+
       };
+
       state.tasks.push(task);
+
       // теги применились к новой задаче — очищаем «ожидающие»
+
       quickPendingTags = [];
+
       setQuickNewTaskMode(false);
+
       saveState();
+
       renderAll();
+
       const select = document.getElementById('quickTaskSelect');
+
       if (select) select.value = task.id;
+
       renderQuickTagSelect();
+
       if (startNow) startTimer(task.id, stage);
+
       return task;
+
     }
+
+
 
     // ---- Теги задачи прямо в шапке: выбрать можно и для новой задачи
+
     function getQuickTagTargetTask() {
+
       if (quickNewTaskMode) return null;
+
       const timer = state.activeTimer;
+
       if (timer && timer.taskId) {
+
         return state.tasks.find(item => item.id === timer.taskId) || null;
+
       }
+
       const taskId = document.getElementById('quickTaskSelect')?.value;
+
       if (!taskId || taskId === '__new__') return null;
+
       return state.tasks.find(item => item.id === taskId) || null;
+
     }
+
+
 
     function getQuickSelectedTags() {
+
       const task = getQuickTagTargetTask();
+
       return task ? getTaskTags(task) : quickPendingTags.slice();
+
     }
 
+
+
     function renderQuickTagSelect() {
+
       const select = document.getElementById('quickTagSelect');
+
       if (!select) return;
+
       const tags = getQuickSelectedTags().map(normalizeTag).filter(Boolean);
+      const tagKeys = tags.map(item => item.toLowerCase());
       const head = tags.length ? `Теги: ${tags.join(', ')}` : 'Без тега';
       const options = [`<option value="">${escapeHtml(head)}</option>`];
       getTagOptions().forEach(tag => {
-        const on = tags.includes(tag);
+        const on = tagKeys.includes(tag.toLowerCase());
+
         options.push(`<option value="${escapeHtml(tag)}">${on ? '✓ ' : ''}${escapeHtml(tag)}</option>`);
+
       });
+
       options.push('<option value="__new__">+ Свой тег…</option>');
+
       select.innerHTML = options.join('');
+
       select.value = '';
+
     }
+
+
 
     function toggleQuickTag(tag) {
+
       const clean = normalizeTag(tag);
+
       if (!clean) return;
+
       const task = getQuickTagTargetTask();
+
       if (task) {
+
         const tags = getTaskTags(task);
+
         task.tags = tags.includes(clean) ? tags.filter(item => item !== clean) : [...tags, clean];
+
         task.updatedAt = new Date().toISOString();
+
         saveState();
+
         renderProjectDetails();
+
       } else {
+
         quickPendingTags = quickPendingTags.includes(clean)
+
           ? quickPendingTags.filter(item => item !== clean)
+
           : [...quickPendingTags, clean];
+
       }
+
       renderQuickTagSelect();
+
     }
+
+
 
     function setQuickNewTagMode(on) {
+
       quickNewTagMode = Boolean(on);
+
       const select = document.getElementById('quickTagSelect');
+
       const input = document.getElementById('quickNewTagInput');
+
       if (!select || !input) return;
+
       select.classList.toggle('hidden', quickNewTagMode);
+
       input.classList.toggle('hidden', !quickNewTagMode);
+
       if (quickNewTagMode) {
+
         input.value = '';
+
         input.focus();
+
       }
+
       renderQuickTagSelect();
+
     }
+
+
 
     function renderQuickTimerOptions() {
+
       const projectSelect = document.getElementById('quickProjectSelect');
+
       const taskSelect = document.getElementById('quickTaskSelect');
+
       if (!projectSelect || !taskSelect) return;
 
+
+
       const timer = state.activeTimer;
+
       const wantedProject = timer
+
         ? timer.projectId
+
         : (projectSelect.value || state.selectedProjectId || (state.projects[0] && state.projects[0].id) || '');
+
       const wantedTask = timer ? (timer.taskId || '') : taskSelect.value;
 
+
+
       projectSelect.innerHTML = state.projects.length === 0
+
         ? '<option value="">— нет проектов —</option>'
+
         : [...state.projects].sort(sortProjectsForList)
+
             .map(project => `<option value="${escapeHtml(project.id)}">${escapeHtml(project.name)}</option>`)
+
             .join('');
+
       if (wantedProject && getProjectById(wantedProject)) projectSelect.value = wantedProject;
 
+
+
       const projectId = projectSelect.value;
+
       const tasks = projectId ? getTasksByProjectId(projectId).sort(sortTasksForList) : [];
 
+
+
       // Все пункты собираем ОДНОЙ строкой: `innerHTML +=` пересобирает список и
+
       // сбрасывает выбор на первый пункт («Без задачи») — так терялась выбранная задача.
+
       taskSelect.innerHTML = '<option value="">Без задачи</option>' + tasks
+
         .map(task => `<option value="${escapeHtml(task.id)}">${escapeHtml(task.name)}</option>`)
+
         .join('')
+
         + '<option value="__new__">✏️ Новая задача…</option>';
+
       if (wantedTask && tasks.some(task => task.id === wantedTask)) taskSelect.value = wantedTask;
+
       if (quickNewTaskMode) taskSelect.value = '__new__';
 
+
+
       // Этап работ: список — только этапы выбранного проекта.
+
       const stageSelect = document.getElementById('quickStageSelect');
+
       if (!stageSelect) return;
+
       const wantedStage = timer ? (timer.stage || '') : stageSelect.value;
+
       const project = getProjectById(projectId);
+
       stageSelect.innerHTML = '<option value="">Без этапа</option>' + (project
+
         ? getProjectStages(project).map(stage =>
+
             `<option value="${stage.id}">${escapeHtml(stage.title)}</option>`).join('')
+
         : '');
+
       if (wantedStage && Array.from(stageSelect.options).some(option => option.value === wantedStage)) {
+
         stageSelect.value = wantedStage;
+
       }
+
+
 
       // режим ручного ввода задачи держим при перерисовке
+
       const newInput = document.getElementById('quickNewTaskInput');
+
       if (newInput) {
+
         taskSelect.classList.toggle('hidden', quickNewTaskMode);
+
         newInput.classList.toggle('hidden', !quickNewTaskMode);
+
       }
+
+
 
       renderQuickTagSelect();
+
     }
+
+
 
     function releaseQuickTimer() {
+
       const projectId = document.getElementById('quickProjectSelect')?.value;
+
       const taskId = document.getElementById('quickTaskSelect')?.value || null;
+
       const stage = document.getElementById('quickStageSelect')?.value || null;
+
       if (!getProjectById(projectId)) {
+
         alert('Сначала выберите проект.');
+
         return;
+
       }
+
       if (taskId === '__new__' || quickNewTaskMode) {
+
         // ждём название: напишет и нажмёт Enter — задача создастся и таймер пойдёт
+
         quickStartAfterCreate = true;
+
         setQuickNewTaskMode(true);
+
         return;
+
       }
+
       if (taskId) startTimer(taskId, stage);
+
       else startProjectTimer(projectId, stage);
+
     }
+
+
 
     function toggleQuickTimer() {
+
       if (getActiveTimerInfo()) stopActiveTimer();
+
       else releaseQuickTimer();
+
     }
+
+
 
     function exportJson() {
+
       const data = {
+
         exportedAt: new Date().toISOString(),
+
         app: 'freelance-project-tracker',
+
         version: 2,
+
         data: {
+
           settings: deepClone(state.settings),
+
           projects: deepClone(state.projects),
+
           tasks: deepClone(state.tasks),
+
           timeEntries: deepClone(state.timeEntries),
+
           activeTimer: deepClone(state.activeTimer),
+
           selectedProjectId: state.selectedProjectId,
+
           selectedWeekStart: state.selectedWeekStart
+
         }
+
       };
 
+
+
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
+
       downloadBlob(blob, `project-tracker-backup-${buildFileDateStamp()}.json`);
+
     }
 
+
+
     function importJsonFile(file) {
+
       if (!file) return;
 
+
+
       const shouldContinue = confirm(
+
         'Перед импортом рекомендуется сделать резервную копию.\n\n' +
+
         'Нажмите "ОК", чтобы продолжить импорт.\n' +
+
         'Нажмите "Отмена", чтобы сначала сделать экспорт JSON.'
+
       );
+
       if (!shouldContinue) return;
+
+
 
       const reader = new FileReader();
 
+
+
       reader.onload = () => {
+
         try {
+
           const parsed = JSON.parse(String(reader.result));
 
+
+
           const importedData = parsed?.data;
+
           if (!importedData || typeof importedData !== 'object') {
+
             throw new Error('В JSON нет блока data.');
+
           }
+
+
 
           const nextSettings = {
+
             targetRate: [10, 15, 20].includes(Number(importedData.settings?.targetRate))
+
               ? Number(importedData.settings.targetRate)
+
               : 15,
+
             tagOptions: Array.isArray(importedData.settings?.tagOptions)
+
               ? importedData.settings.tagOptions.map(normalizeTag).filter(Boolean).slice(0, 80)
+
               : []
+
           };
 
+
+
           const nextProjects = Array.isArray(importedData.projects) ? importedData.projects : null;
+
           const nextTasks = Array.isArray(importedData.tasks) ? importedData.tasks : null;
+
           const nextTimeEntries = Array.isArray(importedData.timeEntries) ? importedData.timeEntries : null;
+
           const nextActiveTimer = importedData.activeTimer && typeof importedData.activeTimer === 'object'
+
             ? importedData.activeTimer
+
             : null;
 
+
+
           if (!nextProjects || !nextTasks || !nextTimeEntries) {
+
             throw new Error('Структура JSON неполная или повреждена.');
+
           }
 
+
+
           state.settings = nextSettings;
+
           state.projects = nextProjects;
+
           state.tasks = nextTasks;
+
           state.timeEntries = nextTimeEntries;
+
           state.activeTimer = nextActiveTimer;
+
           state.selectedProjectId = importedData.selectedProjectId || state.projects[0]?.id || null;
+
           state.selectedWeekStart = importedData.selectedWeekStart || getStartOfWeek(new Date()).toISOString();
+
           state.editingTaskId = null;
+
           state.editingTimeEntryId = null;
 
+
+
           saveState();
+
           renderAll();
+
           resetProjectForm();
+
           alert('Импорт успешно завершен.');
+
         } catch (error) {
+
           console.error(error);
+
           alert('Ошибка импорта. Текущие данные не были изменены.');
+
         }
+
       };
+
+
 
       reader.onerror = () => {
+
         alert('Не удалось прочитать файл. Текущие данные не были изменены.');
+
       };
 
+
+
       reader.readAsText(file, 'utf-8');
+
     }
 
+
+
     function exportCsv() {
+
       const rows = [
+
         ['project_name', 'project_status', 'task_name', 'started_at', 'duration_hours', 'comment', 'source']
+
       ];
+
+
 
       const sortedEntries = [...state.timeEntries].sort((a, b) => new Date(a.startedAt) - new Date(b.startedAt));
 
+
+
       sortedEntries.forEach(entry => {
+
         const project = getProjectById(entry.projectId);
+
         const task = entry.taskId ? state.tasks.find(item => item.id === entry.taskId) : null;
 
+
+
         rows.push([
+
           project?.name || '',
+
           statusLabel(project?.status || ''),
+
           task?.name || '',
+
           entry.startedAt || '',
+
           String(Number(entry.durationHours) || 0),
+
           entry.comment || '',
+
           entry.source || ''
+
         ]);
+
       });
 
+
+
       const csv = rows.map(row => row.map(csvEscapeCell).join(',')).join('\n');
+
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+
       downloadBlob(blob, `time-entries-${buildFileDateStamp()}.csv`);
+
     }
+
+
 
     function csvEscapeCell(value) {
+
       const text = safeText(value).replaceAll('"', '""');
+
       return `"${text}"`;
+
     }
+
+
 
     function downloadBlob(blob, fileName) {
+
       const url = URL.createObjectURL(blob);
+
       const anchor = document.createElement('a');
+
       anchor.href = url;
+
       anchor.download = fileName;
+
       document.body.appendChild(anchor);
+
       anchor.click();
+
       anchor.remove();
+
       setTimeout(() => URL.revokeObjectURL(url), 500);
+
     }
 
+
+
     function buildFileDateStamp() {
+
       const now = new Date();
+
       const pad = (n) => String(n).padStart(2, '0');
+
       return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}`;
+
     }
+
+
+
 
 
     // ===== Синхронизация через GitHub Gist =====
+
     // Токен живёт только в localStorage этого браузера: в файл страницы и в экспорт
+
     // JSON он не попадает. Правило разрешения конфликтов — побеждает более поздняя
+
     // правка; если правили оба устройства, автоматика молчит и просит выбрать руками.
+
     const SYNC_TOKEN_KEY = 'freelanceTrackerSyncToken';
+
     const SYNC_GIST_KEY = 'freelanceTrackerSyncGistId';
+
     const SYNC_META_KEY = 'freelanceTrackerSyncMeta';
+
     const SYNC_STATE_FILE = 'timetracker-state.json';
+
     const SYNC_GIST_DEFAULT = '360bdfe340809d2200971e145674c821';
+
     const SYNC_PUSH_DELAY_MS = 2500;
+
     const SYNC_AUTO_INTERVAL_MS = 60000;
 
+
+
     const syncState = {
+
       token: '',
+
       gistId: SYNC_GIST_DEFAULT,
+
       lastSyncAt: null,
+
       lastResult: '',
+
       error: '',
+
       busy: false,
+
       applyingRemote: false,
+
       pushTimer: null,
+
       lastPushedHash: null,
+
       localUpdatedAt: null
+
     };
 
+
+
     function loadSyncConfig() {
+
       try {
+
         syncState.token = localStorage.getItem(SYNC_TOKEN_KEY) || '';
+
         syncState.gistId = localStorage.getItem(SYNC_GIST_KEY) || SYNC_GIST_DEFAULT;
+
         const meta = JSON.parse(localStorage.getItem(SYNC_META_KEY) || 'null');
+
         if (meta && typeof meta === 'object') {
+
           syncState.lastSyncAt = meta.lastSyncAt || null;
+
           syncState.localUpdatedAt = meta.localUpdatedAt || null;
+
         }
+
         const gistInput = document.getElementById('syncGistInput');
+
         if (gistInput) gistInput.value = syncState.gistId;
+
       } catch (error) {
+
         console.error('Ошибка чтения настроек синхронизации:', error);
+
       }
+
     }
+
+
 
     function saveSyncConfig() {
+
       localStorage.setItem(SYNC_TOKEN_KEY, syncState.token);
+
       localStorage.setItem(SYNC_GIST_KEY, syncState.gistId);
+
       localStorage.setItem(SYNC_META_KEY, JSON.stringify({
+
         lastSyncAt: syncState.lastSyncAt,
+
         localUpdatedAt: syncState.localUpdatedAt
+
       }));
+
     }
+
+
 
     function isSyncConfigured() {
+
       return Boolean(syncState.token && syncState.gistId);
+
     }
+
+
 
     function buildSyncPayload() {
+
       return {
+
         app: 'artem-timetracker',
+
         version: 3,
+
         updatedAt: syncState.localUpdatedAt || new Date().toISOString(),
+
         settings: deepClone(state.settings),
+
         projects: deepClone(state.projects),
+
         tasks: deepClone(state.tasks),
+
         timeEntries: deepClone(state.timeEntries),
+
         activeTimer: deepClone(state.activeTimer),
+
         selectedProjectId: state.selectedProjectId,
+
         selectedWeekStart: state.selectedWeekStart
+
       };
+
     }
+
+
 
     function payloadHash(payload) {
+
       return JSON.stringify(payload);
+
     }
+
+
 
     function syncTime(value) {
+
       if (!value) return '—';
+
       const date = new Date(value);
+
       if (Number.isNaN(date.getTime())) return '—';
+
       return date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
     }
+
+
 
     function renderSyncPanel() {
+
       const pill = document.getElementById('syncStatusPill');
+
       const note = document.getElementById('syncStatusNote');
+
       if (!pill || !note) return;
 
+
+
       pill.className = 'pill';
+
       if (!isSyncConfigured()) {
+
         pill.textContent = 'Не подключена';
+
         note.textContent = 'Токен GitHub хранится только в этом браузере и не попадает в файл страницы. Право токена — gist.';
+
       } else if (syncState.busy) {
+
         pill.textContent = 'Синхронизация…';
+
         note.textContent = 'Обмен с облаком идёт сейчас.';
+
       } else if (syncState.error) {
+
         pill.className = 'pill warn';
+
         pill.textContent = 'Ошибка';
+
         note.textContent = syncState.error;
+
       } else if (syncState.lastSyncAt) {
+
         pill.className = 'pill status-done';
+
         pill.textContent = 'Синхронизировано ' + syncTime(syncState.lastSyncAt);
+
         note.textContent = (syncState.lastResult || '') + ' · гист ' + syncState.gistId;
+
       } else {
+
         pill.textContent = 'Готова к работе';
+
         note.textContent = 'Нажмите «Подключить / синхронизировать».';
+
       }
 
+
+
       const connectBtn = document.getElementById('syncConnectBtn');
+
       if (connectBtn) connectBtn.disabled = syncState.busy;
+
     }
+
+
 
     async function syncRequest(url, options) {
+
       const requestOptions = options || {};
+
       const headers = Object.assign({
+
         'Authorization': 'Bearer ' + syncState.token,
+
         'Accept': 'application/vnd.github+json'
+
       }, requestOptions.headers || {});
+
       return fetch(url, Object.assign({}, requestOptions, { headers }));
+
     }
+
+
 
     async function fetchRemoteState() {
+
       const response = await syncRequest('https://api.github.com/gists/' + encodeURIComponent(syncState.gistId));
+
       if (response.status === 401) throw new Error('токен не подошёл (401): проверьте, что он действующий');
+
       if (response.status === 404) throw new Error('гист не найден (404): проверьте ID и право gist у токена');
+
       if (!response.ok) throw new Error('GitHub ответил ' + response.status);
+
       const data = await response.json();
+
       const file = data.files ? data.files[SYNC_STATE_FILE] : null;
+
       if (!file) throw new Error('в гисте нет файла ' + SYNC_STATE_FILE);
+
       let content = file.content && file.content.length ? file.content : '';
+
       if (!content && file.raw_url) {
+
         content = await fetch(file.raw_url).then(response => response.text());
+
       }
+
       if (!content || !content.trim()) return null;
+
       const parsed = JSON.parse(content);
+
       return parsed && typeof parsed === 'object' ? parsed : null;
+
     }
+
+
 
     async function pushRemoteState(payload) {
+
       const response = await syncRequest('https://api.github.com/gists/' + encodeURIComponent(syncState.gistId), {
+
         method: 'PATCH',
+
         headers: { 'Content-Type': 'application/json' },
+
         body: JSON.stringify({ files: { [SYNC_STATE_FILE]: { content: JSON.stringify(payload, null, 2) } } })
+
       });
+
       if (response.status === 401) throw new Error('токен не подошёл (401)');
+
       if (response.status === 404) throw new Error('гист не найден или у токена нет права gist (404)');
+
       if (!response.ok) throw new Error('GitHub ответил ' + response.status);
+
       return true;
+
     }
+
+
 
     function applyRemoteState(remote) {
+
       syncState.applyingRemote = true;
+
       try {
+
         state.settings = {
+
           targetRate: [10, 15, 20].includes(Number(remote.settings && remote.settings.targetRate))
+
             ? Number(remote.settings.targetRate)
+
             : state.settings.targetRate
+
         };
+
         state.projects = Array.isArray(remote.projects) ? remote.projects : [];
+
         state.tasks = Array.isArray(remote.tasks) ? remote.tasks : [];
+
         state.timeEntries = Array.isArray(remote.timeEntries) ? remote.timeEntries : [];
+
         state.activeTimer = remote.activeTimer && typeof remote.activeTimer === 'object' ? remote.activeTimer : null;
+
         state.selectedProjectId = remote.selectedProjectId || state.projects[0]?.id || null;
+
         state.selectedWeekStart = remote.selectedWeekStart || state.selectedWeekStart;
+
         state.editingTaskId = null;
+
         state.editingTimeEntryId = null;
+
         syncState.localUpdatedAt = remote.updatedAt || new Date().toISOString();
+
         saveSyncConfig();
+
         saveState();
+
         resetProjectForm();
+
         renderAll();
+
       } finally {
+
         syncState.applyingRemote = false;
+
       }
+
     }
+
+
 
     function decideSyncDirection(remote, mode) {
+
       if (mode === 'pull' || mode === 'push') return mode;
+
       const remoteUpdatedAt = remote && remote.updatedAt ? Date.parse(remote.updatedAt) : null;
+
       if (!remoteUpdatedAt) return 'push';
+
       const lastSyncAt = syncState.lastSyncAt ? Date.parse(syncState.lastSyncAt) : null;
+
       if (!lastSyncAt) return 'pull';
+
       const localUpdatedAt = syncState.localUpdatedAt ? Date.parse(syncState.localUpdatedAt) : null;
+
       const remoteNewer = remoteUpdatedAt > lastSyncAt;
+
       const localNewer = Boolean(localUpdatedAt && localUpdatedAt > lastSyncAt);
+
       if (remoteNewer && localNewer) return 'conflict';
+
       if (remoteNewer) return 'pull';
+
       if (localNewer) return 'push';
+
       return 'none';
+
     }
+
+
 
     async function syncNow(options) {
+
       const settings = options || {};
+
       const mode = settings.direction || 'auto';
+
       const silent = Boolean(settings.silent);
 
+
+
       if (!isSyncConfigured()) {
+
         renderSyncPanel();
+
         if (!silent) alert('Синхронизация не настроена: вставьте токен GitHub и нажмите «Подключить».');
+
         return;
+
       }
+
       if (syncState.busy) return;
 
+
+
       syncState.busy = true;
+
       syncState.error = '';
+
       renderSyncPanel();
 
+
+
       try {
+
         const remote = await fetchRemoteState();
+
         const direction = decideSyncDirection(remote, mode);
 
+
+
         if (direction === 'conflict') {
+
           syncState.error = 'Изменения есть и здесь, и в облаке. Выберите «Взять из облака» или «Отправить в облако».';
+
         } else if (direction === 'pull') {
+
           if (!remote) {
+
             syncState.error = 'В облаке пока нет данных — сначала отправьте из того устройства, где они есть.';
+
           } else {
+
             applyRemoteState(remote);
+
             syncState.lastResult = 'Взято из облака';
+
             syncState.lastSyncAt = new Date().toISOString();
+
           }
+
         } else if (direction === 'none' && mode === 'auto') {
+
           syncState.lastPushedHash = payloadHash(buildSyncPayload());
+
           syncState.lastResult = 'Уже синхронно';
+
           syncState.lastSyncAt = new Date().toISOString();
+
         } else {
+
           const payload = buildSyncPayload();
+
           if (mode === 'auto') {
+
             const fresh = await fetchRemoteState();
+
             const freshAt = fresh && fresh.updatedAt ? Date.parse(fresh.updatedAt) : null;
+
             const mineAt = Date.parse(payload.updatedAt);
+
             if (freshAt && (!mineAt || freshAt > mineAt)) {
+
               applyRemoteState(fresh);
+
               syncState.lastResult = 'Взято из облака';
+
               syncState.lastSyncAt = new Date().toISOString();
+
               saveSyncConfig();
+
               return;
+
             }
+
           }
+
           await pushRemoteState(payload);
+
           syncState.lastPushedHash = payloadHash(payload);
+
           syncState.lastResult = 'Отправлено в облако';
+
           syncState.lastSyncAt = new Date().toISOString();
+
         }
+
         saveSyncConfig();
+
       } catch (error) {
+
         console.error('Ошибка синхронизации:', error);
+
         syncState.error = String(error && error.message ? error.message : error);
+
       } finally {
+
         syncState.busy = false;
+
         renderSyncPanel();
+
       }
+
     }
+
+
 
     function scheduleSyncPush() {
+
       if (!isSyncConfigured() || syncState.applyingRemote) return;
+
       const hash = payloadHash(buildSyncPayload());
+
       if (hash === syncState.lastPushedHash) return;
+
       if (syncState.pushTimer) clearTimeout(syncState.pushTimer);
+
       syncState.pushTimer = setTimeout(async () => {
+
         syncState.pushTimer = null;
+
         // Перед тем как затирать облако своей версией, проверяем: не появилось ли там
+
         // чего-то новее (другой браузер, телефон, ассистент). Молча ничего не теряем.
+
         try {
+
           const fresh = await fetchRemoteState();
+
           const freshAt = fresh && fresh.updatedAt ? Date.parse(fresh.updatedAt) : null;
+
           const lastSyncAt = syncState.lastSyncAt ? Date.parse(syncState.lastSyncAt) : null;
+
           if (freshAt && lastSyncAt && freshAt > lastSyncAt) {
+
             syncState.error = 'В облаке есть более свежие данные (другое устройство или ассистент). '
+
               + 'Ваши правки пока только здесь: нажмите «Взять из облака», чтобы принять облачные.';
+
             renderSyncPanel();
+
             return;
+
           }
+
         } catch (error) {
+
           console.warn('не удалось проверить облако перед отправкой:', error);
+
         }
+
         syncNow({ direction: 'push', silent: true });
+
       }, SYNC_PUSH_DELAY_MS);
+
     }
+
+
 
     function bindSyncEvents() {
+
       const connectBtn = document.getElementById('syncConnectBtn');
+
       if (!connectBtn) return;
 
+
+
       connectBtn.addEventListener('click', () => {
+
         const tokenInput = document.getElementById('syncTokenInput');
+
         const gistInput = document.getElementById('syncGistInput');
+
         const nextToken = tokenInput ? tokenInput.value.trim() : '';
+
         const nextGist = gistInput && gistInput.value.trim() ? gistInput.value.trim() : SYNC_GIST_DEFAULT;
+
         if (!nextToken) {
+
           alert('Вставьте токен GitHub с правом gist.');
+
           return;
+
         }
+
         syncState.token = nextToken;
+
         syncState.gistId = nextGist;
+
         saveSyncConfig();
+
         syncNow({ direction: 'auto' });
+
       });
+
+
 
       document.getElementById('syncPullBtn').addEventListener('click', () => {
+
         if (!confirm('Заменить данные на этом устройстве тем, что лежит в облаке?')) return;
+
         syncNow({ direction: 'pull' });
+
       });
+
+
 
       document.getElementById('syncPushBtn').addEventListener('click', () => {
+
         syncNow({ direction: 'push' });
+
       });
+
+
 
       document.getElementById('syncDisconnectBtn').addEventListener('click', () => {
+
         if (!confirm('Отключить синхронизацию на этом устройстве? Данные в браузере останутся, токен будет забыт.')) return;
+
         syncState.token = '';
+
         syncState.lastSyncAt = null;
+
         syncState.lastResult = '';
+
         syncState.error = '';
+
         saveSyncConfig();
+
         const tokenInput = document.getElementById('syncTokenInput');
+
         if (tokenInput) tokenInput.value = '';
+
         renderSyncPanel();
+
       });
+
     }
+
+
 
     function startAutoSyncLoop() {
+
       setInterval(() => {
+
         if (!isSyncConfigured() || syncState.busy || syncState.pushTimer) return;
+
         if (document.hidden) return;
+
         syncNow({ direction: 'auto', silent: true });
+
       }, SYNC_AUTO_INTERVAL_MS);
+
     }
 
+
+
     function bindStaticEvents() {
+
       document.getElementById('projectForm').addEventListener('submit', handleProjectSubmit);
 
+
+
       document.getElementById('resetProjectFormBtn').addEventListener('click', () => {
+
         resetProjectForm();
+
       });
+
+
 
       // Явная кнопка «+ Новый проект»: сбрасывает форму из режима редактирования.
+
       document.getElementById('newProjectBtn').addEventListener('click', () => {
+
         resetProjectForm();
+
         const form = document.getElementById('projectForm');
+
         if (form) form.scrollIntoView({ block: 'center' });
+
         const nameInput = document.getElementById('projectName');
+
         if (nameInput) nameInput.focus({ preventScroll: true });
+
       });
+
+
 
       document.getElementById('addExpenseBtn')?.addEventListener('click', addExpenseFromForm);
+
       document.getElementById('expenseAmount')?.addEventListener('keydown', (event) => {
+
         if (event.key === 'Enter') {
+
           event.preventDefault();
+
           addExpenseFromForm();
+
         }
+
       });
+
       document.getElementById('expenseList')?.addEventListener('click', (event) => {
+
         const button = event.target.closest('[data-remove-expense]');
+
         if (!button) return;
+
         projectFormExpenses = projectFormExpenses
+
           .filter(item => String(item.id || '') !== button.dataset.removeExpense);
+
         renderProjectExpenseList();
+
       });
+
+
 
       document.getElementById('targetRateSelect').addEventListener('change', (event) => {
+
         const nextRate = Number(event.target.value);
+
         if (![10, 15, 20].includes(nextRate)) return;
+
         state.settings.targetRate = nextRate;
+
         saveState();
+
         renderAll();
+
       });
 
+
+
       document.getElementById('exportJsonBtn').addEventListener('click', exportJson);
+
       document.getElementById('importJsonBtn').addEventListener('click', () => {
+
         document.getElementById('importJsonInput').click();
+
       });
+
       document.getElementById('importJsonInput').addEventListener('change', (event) => {
+
         const file = event.target.files?.[0];
+
         importJsonFile(file);
+
         event.target.value = '';
+
       });
+
+
 
       document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
 
+
+
       document.getElementById('prevWeekBtn').addEventListener('click', () => {
+
         const start = getSelectedWeekStart();
+
         state.selectedWeekStart = addDays(start, -7).toISOString();
+
         saveState();
+
         renderAll();
+
       });
+
+
 
       document.getElementById('currentWeekBtn').addEventListener('click', () => {
+
         state.selectedWeekStart = getStartOfWeek(new Date()).toISOString();
+
         saveState();
+
         renderAll();
+
       });
 
+
+
       document.getElementById('nextWeekBtn').addEventListener('click', () => {
+
         const start = getSelectedWeekStart();
+
         state.selectedWeekStart = addDays(start, 7).toISOString();
+
         saveState();
+
         renderAll();
+
       });
+
+
 
       bindSyncEvents();
 
+
+
       document.getElementById('quickTimerBtn').addEventListener('click', toggleQuickTimer);
+
       document.getElementById('quickPauseBtn').addEventListener('click', toggleQuickTimerPause);
+
       document.getElementById('quickProjectSelect').addEventListener('change', () => {
+
         quickPendingTags = [];
+
         renderQuickTimerOptions();
+
       });
+
+
 
       document.getElementById('quickTagSelect').addEventListener('change', (event) => {
+
         const value = event.target.value;
+
         if (!value) return;
+
         if (value === '__new__') {
+
           setQuickNewTagMode(true);
+
           return;
+
         }
+
         toggleQuickTag(value);
+
       });
+
+
 
       const quickNewTagInput = document.getElementById('quickNewTagInput');
+
       quickNewTagInput.addEventListener('keydown', (event) => {
+
         if (event.key === 'Enter') {
+
           event.preventDefault();
-          const tag = normalizeTag(quickNewTagInput.value);
+
+          const tag = registerTag(quickNewTagInput.value);
           if (!tag) return;
-          if (!getTagOptions().includes(tag)) {
-            state.settings.tagOptions = [...(state.settings.tagOptions || []), tag];
-            saveState();
-          }
+
           setQuickNewTagMode(false);
+
           toggleQuickTag(tag);
+
           quickNewTagInput.value = '';
+
         } else if (event.key === 'Escape') {
+
           setQuickNewTagMode(false);
+
         }
+
       });
+
       document.getElementById('quickTaskSelect').addEventListener('change', (event) => {
+
         if (event.target.value === '__new__') {
+
           quickStartAfterCreate = false;
+
           setQuickNewTaskMode(true);
+
           return;
+
         }
+
         // при выборе задачи подставляем её этап, если он задан
+
         quickPendingTags = [];
+
         renderQuickTagSelect();
+
         const task = state.tasks.find(item => item.id === event.target.value);
+
         const stageSelect = document.getElementById('quickStageSelect');
+
         if (task && task.stage && stageSelect) stageSelect.value = task.stage;
+
       });
+
+
 
       const quickNewTaskInput = document.getElementById('quickNewTaskInput');
+
       quickNewTaskInput.addEventListener('keydown', (event) => {
+
         if (event.key === 'Enter') {
+
           event.preventDefault();
+
           const startNow = quickStartAfterCreate;
+
           quickStartAfterCreate = false;
+
           createQuickTask(startNow);
+
         } else if (event.key === 'Escape') {
+
           quickStartAfterCreate = false;
+
           setQuickNewTaskMode(false);
+
           renderQuickTimerOptions();
+
         }
+
       });
+
     }
+
+
 
     function ensureSelectedProjectExists() {
+
       if (state.selectedProjectId && getProjectById(state.selectedProjectId)) {
+
         return;
+
       }
+
       state.selectedProjectId = state.projects[0]?.id || null;
+
     }
+
+
 
     function validateActiveTimerAfterLoad() {
+
       if (!state.activeTimer) return;
+
       const project = state.projects.find(item => item.id === state.activeTimer.projectId);
+
       const task = state.activeTimer.taskId
+
         ? state.tasks.find(item => item.id === state.activeTimer.taskId)
+
         : null;
+
       // Приводим таймер к новой схеме: старые записи без accumulatedMs/segmentStartedAt
+
       // должны продолжать идти, а не сбрасываться.
+
       const timer = state.activeTimer;
+
       timer.accumulatedMs = Math.max(0, Number(timer.accumulatedMs) || 0);
+
       timer.paused = Boolean(timer.paused);
+
       if (!timer.startedAt) timer.startedAt = timer.segmentStartedAt || new Date().toISOString();
+
       if (!timer.paused && !timer.segmentStartedAt) timer.segmentStartedAt = timer.startedAt;
 
+
+
       const startedAtMs = new Date(timer.startedAt).getTime();
+
       const taskMissing = Boolean(timer.taskId) && !task;
 
+
+
       if (!project || taskMissing || Number.isNaN(startedAtMs)) {
+
         state.activeTimer = null;
+
       }
+
     }
+
+
 
     function ensureSelectedWeekExists() {
+
       if (!state.selectedWeekStart) {
+
         state.selectedWeekStart = getStartOfWeek(new Date()).toISOString();
+
       }
+
     }
+
+
 
     function renderAll() {
+
       ensureSelectedProjectExists();
+
       ensureSelectedWeekExists();
+
       const rateSelect = document.getElementById('targetRateSelect');
+
       if (rateSelect) rateSelect.value = String(state.settings.targetRate);
+
       renderSummary();
+
       renderCalendarWeek();
+
       renderProjectList();
+
       renderProjectDetails();
+
       renderQuickTimerOptions();
+
       renderQuickTimer();
+
       saveState();
+
     }
+
+
 
     let summaryTimerInterval = null;
+
     let quickNewTaskMode = false;        // в шапке пишем новую задачу руками
+
     let quickPendingTags = [];           // теги для задачи, которую ещё не создали из шапки
+
     let quickNewTagMode = false;         // в шапке вписываем свой тег
+
     let quickStartAfterCreate = false;   // …и сразу стартуем таймер
 
+
+
     function startUiRefreshLoop() {
+
       if (summaryTimerInterval) {
+
         clearInterval(summaryTimerInterval);
+
       }
+
       summaryTimerInterval = setInterval(() => {
+
         renderQuickTimer();
+
         if (state.activeTimer && !state.activeTimer.paused) {
+
           renderSummary();
+
         }
+
       }, 1000);
+
     }
+
+
 
     function init() {
+
       loadState();
+
       loadSyncConfig();
+
       validateActiveTimerAfterLoad();
+
       ensureSelectedWeekExists();
+
       bindStaticEvents();
+
       resetProjectForm();
+
       renderAll();
+
       if (state.selectedProjectId) {
+
         fillProjectFormForEdit(state.selectedProjectId);
+
       }
+
       renderSyncPanel();
+
       startUiRefreshLoop();
+
       startAutoSyncLoop();
+
       if (isSyncConfigured()) {
+
         syncNow({ direction: 'auto', silent: true });
+
       }
+
     }
 
+
+
     init();
+
   </script>
+
 </body>
+
 </html>
