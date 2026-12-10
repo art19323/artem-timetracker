@@ -8651,77 +8651,20 @@
 
 
     function buildCalendarEntryHtml(entry) {
-
-
-
       const project = getProjectById(entry.projectId);
-
-
-
       const task = entry.taskId ? state.tasks.find(item => item.id === entry.taskId) : null;
-
-
-
-
-
-
-
+      // В календаре тегов нет: карточка там узкая, теги правятся в журнале и в форме записи.
       return `
-
-
-
-        <div class="calendar-entry" data-entry-row="${escapeHtml(entry.id)}">
-
-
-
+        <div class="calendar-entry">
           <div class="calendar-entry-project">${escapeHtml(project?.name || 'Без проекта')}</div>
-
-
-
-          <div class="calendar-entry-task">${escapeHtml(task ? task.name : 'Без задачи')}${getEntryStage(entry) ? ' · ' + escapeHtml(stageTitle(getEntryStage(entry))) : ''}${getEntryTags(entry).length ? ' · ' + escapeHtml(getEntryTags(entry).join(', ')) : ''}</div>
-
-
-
+          <div class="calendar-entry-task">${escapeHtml(task ? task.name : 'Без задачи')}${getEntryStage(entry) ? ' · ' + escapeHtml(stageTitle(getEntryStage(entry))) : ''}</div>
           <div class="calendar-entry-meta">
-
             <div>Начало: ${escapeHtml(formatTimeOnly(entry.startedAt))}</div>
-
             <div>Длительность: ${formatDuration(entry.durationHours)}</div>
-
             <div>Комментарий: ${escapeHtml(entry.comment || '—')}</div>
-
-            <div>${entryTagsLabelHtml(entry)} <button class="btn tiny" type="button" data-action="toggle-entry-tags" data-entry-id="${escapeHtml(entry.id)}">Теги ▾</button></div>
-
           </div>
-
-          <div class="tag-inline hidden" data-entry-tag-editor="${escapeHtml(entry.id)}">
-
-            <div class="tag-chips"></div>
-
-            <div class="tag-add-row">
-
-              <input type="text" class="tag-inline-input" maxlength="30" placeholder="Свой тег: шторы, двери…" />
-
-              <button class="btn tiny" type="button" data-action="add-entry-tag">+ Тег</button>
-
-            </div>
-
-          </div>
-
-
-
-          </div>
-
-
-
         </div>
-
-
-
       `;
-
-
-
     }
 
 
