@@ -17244,17 +17244,29 @@
       const deletions = Array.from(deletedAt, pair => ({ id: pair[0], at: pair[1] }))
         .sort((x, y) => String(x.at).localeCompare(String(y.at)))
         .slice(-400);
-      const newerSettings = (Date.parse(lb.updatedAt || '') || 0) > (Date.parse(la.updatedAt || '') || 0) ? lb : la;
-      const ls = newerSettings.settings || {};
+      // Настройки сливаем по полям: время изменения у копий ненадёжно (у только что
+      // открытой страницы updatedAt = «сейчас»), и из-за этого терялся список тегов.
+      const sa = la.settings || {};
+      const sb = lb.settings || {};
+      const rateA = [10, 15, 20].includes(Number(sa.targetRate)) ? Number(sa.targetRate) : null;
+      const rateB = [10, 15, 20].includes(Number(sb.targetRate)) ? Number(sb.targetRate) : null;
+      const tags = [];
+      [...(Array.isArray(sa.tagOptions) ? sa.tagOptions : []),
+       ...(Array.isArray(sb.tagOptions) ? sb.tagOptions : [])].forEach(tag => {
+        if (typeof tag !== 'string' || !tag.trim()) return;
+        if (tags.some(existing => existing.toLowerCase() === tag.toLowerCase())) return;
+        tags.push(tag);
+      });
       const timerA = Date.parse((la.activeTimer && la.activeTimer.startedAt) || '') || 0;
       const timerB = Date.parse((lb.activeTimer && lb.activeTimer.startedAt) || '') || 0;
       return {
         app: 'artem-timetracker',
         version: 3,
-        updatedAt: newerSettings.updatedAt || la.updatedAt || lb.updatedAt || new Date().toISOString(),
+        updatedAt: (String(la.updatedAt || '') > String(lb.updatedAt || '') ? la.updatedAt : lb.updatedAt)
+          || new Date().toISOString(),
         settings: {
-          targetRate: [10, 15, 20].includes(Number(ls.targetRate)) ? Number(ls.targetRate) : 15,
-          tagOptions: Array.isArray(ls.tagOptions) ? ls.tagOptions : []
+          targetRate: rateA || rateB || 15,
+          tagOptions: tags.slice(0, 80)
         },
                 projects: dropDeleted(mergeList(la.projects, lb.projects)),
         tasks: dropDeleted(mergeList(la.tasks, lb.tasks)),
