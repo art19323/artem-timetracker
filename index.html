@@ -6136,10 +6136,8 @@
 
 
 
-      selectedWeekStart: null
-
-
-
+            selectedWeekStart: null,
+      deletions: []
     };
 
 
@@ -6147,6 +6145,15 @@
 
 
 
+
+        // Что удалили — помним по id, иначе слияние с чужой копией вернёт запись обратно.
+    function trackDeletion(id) {
+      if (!id) return;
+      const list = Array.isArray(state.deletions) ? state.deletions : [];
+      if (!list.some(item => item.id === id)) list.push({ id, at: new Date().toISOString() });
+      while (list.length > 400) list.shift();
+      state.deletions = list;
+    }
 
     function generateId(prefix) {
 
@@ -6824,7 +6831,8 @@
 
 
 
-          state.timeEntries = Array.isArray(parsed.timeEntries) ? parsed.timeEntries : [];
+                    state.timeEntries = Array.isArray(parsed.timeEntries) ? parsed.timeEntries : [];
+          state.deletions = Array.isArray(parsed.deletions) ? parsed.deletions : [];
 
 
 
@@ -6896,22 +6904,11 @@
 
 
 
-        activeTimer: state.activeTimer,
-
-
-
+                activeTimer: state.activeTimer,
         selectedProjectId: state.selectedProjectId,
-
-
-
-        selectedWeekStart: state.selectedWeekStart
-
-
-
+        selectedWeekStart: state.selectedWeekStart,
+        deletions: state.deletions
       };
-
-
-
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
 
 
@@ -14524,14 +14521,11 @@
 
 
 
+            trackDeletion(projectId);
+      state.tasks.filter(item => item.projectId === projectId).forEach(item => trackDeletion(item.id));
+      state.timeEntries.filter(entry => entry.projectId === projectId).forEach(entry => trackDeletion(entry.id));
       state.projects = state.projects.filter(item => item.id !== projectId);
-
-
-
       state.tasks = state.tasks.filter(item => item.projectId !== projectId);
-
-
-
       state.timeEntries = state.timeEntries.filter(entry => entry.projectId !== projectId);
 
 
@@ -14652,6 +14646,7 @@
 
 
 
+            trackDeletion(taskId);
       state.tasks = state.tasks.filter(item => item.id !== taskId);
 
 
@@ -14720,6 +14715,7 @@
 
 
 
+            trackDeletion(entryId);
       state.timeEntries = state.timeEntries.filter(item => item.id !== entryId);
 
 
@@ -16909,18 +16905,10 @@
 
 
 
-        activeTimer: deepClone(state.activeTimer),
-
-
-
+                activeTimer: deepClone(state.activeTimer),
         selectedProjectId: state.selectedProjectId,
-
-
-
-        selectedWeekStart: state.selectedWeekStart
-
-
-
+        selectedWeekStart: state.selectedWeekStart,
+        deletions: deepClone(state.deletions || [])
       };
 
 
@@ -17125,9 +17113,18 @@
             ? remote.settings.tagOptions.map(normalizeTag).filter(Boolean).slice(0, 80)
             : (state.settings.tagOptions || [])
         };
-        state.projects = Array.isArray(remote.projects) ? remote.projects : [];
-        state.tasks = Array.isArray(remote.tasks) ? remote.tasks : [];
-        state.timeEntries = Array.isArray(remote.timeEntries) ? remote.timeEntries : [];
+                const deletedAt = new Map();
+        [...(state.deletions || []), ...(Array.isArray(remote.deletions) ? remote.deletions : [])]
+          .forEach(item => {
+            if (!item || !item.id) return;
+            if (String(item.at || '') > String(deletedAt.get(item.id) || '')) deletedAt.set(item.id, String(item.at || ''));
+          });
+        state.deletions = Array.from(deletedAt, pair => ({ id: pair[0], at: pair[1] }))
+          .sort((x, y) => String(x.at).localeCompare(String(y.at))).slice(-400);
+        const alive = list => list.filter(item => !deletedAt.has(item.id));
+        state.projects = alive(Array.isArray(remote.projects) ? remote.projects : []);
+        state.tasks = alive(Array.isArray(remote.tasks) ? remote.tasks : []);
+        state.timeEntries = alive(Array.isArray(remote.timeEntries) ? remote.timeEntries : []);
         state.activeTimer = remote.activeTimer && typeof remote.activeTimer === 'object' ? remote.activeTimer : null;
         state.selectedProjectId = remote.selectedProjectId || state.projects[0]?.id || null;
         state.selectedWeekStart = remote.selectedWeekStart || state.selectedWeekStart;
@@ -17168,7 +17165,8 @@
         projects: payload.projects || [],
         tasks: payload.tasks || [],
         timeEntries: payload.timeEntries || [],
-                activeTimer: payload.activeTimer || null
+                        activeTimer: payload.activeTimer || null,
+        deletions: (payload.deletions || []).map(item => item.id).sort()
       });
     }
 
@@ -17211,6 +17209,63 @@
 
 
 
+    // Объединение двух копий состояния: по id, у кого updatedAt новее — того и запись.
+    // Удаления не отслеживаются: запись, удалённая на одном устройстве, вернётся из старой копии.
+    function mergePayloads(base, extra) {
+      const stamp = item => Date.parse((item && (item.updatedAt || item.startedAt)) || '') || 0;
+      const mergeList = (a, b) => {
+        const byId = new Map();
+        (a || []).forEach(item => { if (item && item.id) byId.set(item.id, item); });
+        (b || []).forEach(item => {
+          if (!item || !item.id) return;
+          const prev = byId.get(item.id);
+          if (!prev || stamp(item) > stamp(prev)) byId.set(item.id, item);
+        });
+        const out = [];
+        const used = new Set();
+        (a || []).forEach(item => {
+          if (item && item.id && byId.has(item.id)) { out.push(byId.get(item.id)); used.add(item.id); }
+        });
+        (b || []).forEach(item => {
+          if (item && item.id && byId.has(item.id) && !used.has(item.id)) { out.push(byId.get(item.id)); used.add(item.id); }
+        });
+        byId.forEach((value, id) => { if (!used.has(id)) out.push(value); });
+        return out;
+      };
+            const la = base || {};
+      const lb = extra || {};
+      const deletedAt = new Map();
+      [...(la.deletions || []), ...(lb.deletions || [])].forEach(item => {
+        if (!item || !item.id) return;
+        const prev = deletedAt.get(item.id) || '';
+        if (String(item.at || '') > String(prev)) deletedAt.set(item.id, String(item.at || ''));
+      });
+      const dropDeleted = list => (list || []).filter(item => !deletedAt.has(item.id));
+      const deletions = Array.from(deletedAt, pair => ({ id: pair[0], at: pair[1] }))
+        .sort((x, y) => String(x.at).localeCompare(String(y.at)))
+        .slice(-400);
+      const newerSettings = (Date.parse(lb.updatedAt || '') || 0) > (Date.parse(la.updatedAt || '') || 0) ? lb : la;
+      const ls = newerSettings.settings || {};
+      const timerA = Date.parse((la.activeTimer && la.activeTimer.startedAt) || '') || 0;
+      const timerB = Date.parse((lb.activeTimer && lb.activeTimer.startedAt) || '') || 0;
+      return {
+        app: 'artem-timetracker',
+        version: 3,
+        updatedAt: newerSettings.updatedAt || la.updatedAt || lb.updatedAt || new Date().toISOString(),
+        settings: {
+          targetRate: [10, 15, 20].includes(Number(ls.targetRate)) ? Number(ls.targetRate) : 15,
+          tagOptions: Array.isArray(ls.tagOptions) ? ls.tagOptions : []
+        },
+                projects: dropDeleted(mergeList(la.projects, lb.projects)),
+        tasks: dropDeleted(mergeList(la.tasks, lb.tasks)),
+        timeEntries: dropDeleted(mergeList(la.timeEntries, lb.timeEntries)),
+        deletions,
+        activeTimer: timerB > timerA ? (lb.activeTimer || null) : (la.activeTimer || null),
+        selectedProjectId: la.selectedProjectId || lb.selectedProjectId || null,
+        selectedWeekStart: la.selectedWeekStart || lb.selectedWeekStart || null
+      };
+    }
+
     async function syncNow(options) {
       const settings = options || {};
       const mode = settings.direction || 'auto';
@@ -17226,46 +17281,76 @@
       renderSyncPanel();
       try {
         const remote = await fetchRemoteState();
-        const direction = decideSyncDirection(remote, mode);
-        if (direction === 'conflict') {
-          syncState.error = 'Изменения есть и здесь, и в облаке. Нажмите «Взять из облака» или «Отправить в облако».';
-        } else if (direction === 'no-token') {
-          syncState.lastResult = 'Только в этом браузере';
-          if (!silent && !canWriteCloud()) {
-            syncState.error = 'Впишите токен GitHub, чтобы отправлять правки в облако.';
-          }
-        } else if (direction === 'pull') {
-          if (!remote) {
-            syncState.error = 'В облаке пока нет данных — сначала отправьте их с устройства, где они есть.';
-          } else {
-                        applyRemoteState(remote);
-            syncState.lastSyncAt = remote.updatedAt || new Date().toISOString();
-            syncState.lastResult = 'Взято из облака';
-            syncState.lastPushedHash = payloadHash(buildSyncPayload());
-            syncState.lastSyncedHash = stateHash(remote);
-          }
-                } else if (direction === 'none') {
-          syncState.lastPushedHash = payloadHash(buildSyncPayload());
-          syncState.lastSyncedHash = stateHash(remote || buildSyncPayload());
-          syncState.lastResult = 'Уже синхронно';
-        } else {
-          const payload = buildSyncPayload();
-                    if (mode !== 'push') {
-            const fresh = await fetchRemoteState();
-            const freshHash = fresh ? stateHash(fresh) : '';
-            if (freshHash && syncState.lastSyncedHash && freshHash !== syncState.lastSyncedHash) {
-              syncState.error = 'Пока вы работали, в облаке появились другие правки. '
-                + 'Нажмите «Взять из облака» или «Отправить в облако» — что главнее.';
-              renderSyncPanel();
-              return;
-            }
-          }
-                    const pushed = await pushRemoteState(payload);
-          const serverAt = pushed && pushed.updated_at ? pushed.updated_at : null;
+        const local = buildSyncPayload();
+        const remoteHash = remote ? stateHash(remote) : '';
+        const localHash = stateHash(local);
+
+        const markPushed = (payload, serverAt) => {
           syncState.lastPushedHash = payloadHash(payload);
-          syncState.lastSyncAt = serverAt || payload.updatedAt || new Date().toISOString();
           syncState.lastSyncedHash = stateHash(payload);
+          syncState.lastSyncAt = serverAt || payload.updatedAt || new Date().toISOString();
+        };
+
+        if (!remote) {
+          if (mode !== 'pull' && canWriteCloud() && localHasData()) {
+            const pushed = await pushRemoteState(local);
+            markPushed(local, pushed && pushed.updated_at);
+            syncState.lastResult = 'Отправлено в облако';
+          } else if (localHasData()) {
+            syncState.lastResult = 'Только в этом браузере';
+          } else {
+            syncState.lastResult = 'Нечего синхронизировать';
+          }
+          saveSyncConfig();
+          return;
+        }
+
+        if (mode === 'push') {
+          const pushed = await pushRemoteState(local);
+          markPushed(local, pushed && pushed.updated_at);
           syncState.lastResult = 'Отправлено в облако';
+          saveSyncConfig();
+          return;
+        }
+
+        if (mode === 'pull') {
+          applyRemoteState(remote);
+          markPushed(remote, remote.updatedAt);
+          syncState.lastResult = 'Взято из облака';
+          saveSyncConfig();
+          return;
+        }
+
+        if (remoteHash === localHash) {
+          markPushed(remote, remote.updatedAt);
+          syncState.lastResult = 'Уже синхронно';
+          saveSyncConfig();
+          return;
+        }
+
+        const merged = mergePayloads(remote, local);
+        const mergedHash = stateHash(merged);
+        if (mergedHash === remoteHash) {
+          // всё, что есть здесь, уже есть в облаке: просто берём облако
+          applyRemoteState(merged);
+          markPushed(merged, remote.updatedAt);
+          syncState.lastResult = 'Взято из облака';
+          saveSyncConfig();
+          return;
+        }
+
+        // здесь есть то, чего в облаке нет — показываем объединённое и отправляем
+        applyRemoteState(merged);
+        if (canWriteCloud()) {
+          const payload = buildSyncPayload();
+          const pushed = await pushRemoteState(payload);
+          markPushed(payload, pushed && pushed.updated_at);
+          syncState.lastResult = mergedHash === localHash ? 'Отправлено в облако' : 'Объединил с облаком';
+        } else {
+          syncState.lastPushedHash = '';
+          syncState.lastSyncedHash = remoteHash;
+          syncState.lastSyncAt = remote.updatedAt || new Date().toISOString();
+          syncState.lastResult = 'Правки только здесь — нужен токен';
         }
         saveSyncConfig();
       } catch (error) {
@@ -17275,13 +17360,13 @@
         syncState.busy = false;
         syncState.ready = true;
         renderSyncPanel();
-        // Правки, сделанные до первой синхронизации, досылаем после неё.
         if (canWriteCloud() && syncState.lastSyncedHash
             && stateHash(buildSyncPayload()) !== syncState.lastSyncedHash) {
           scheduleSyncPush();
         }
       }
     }
+
 
 
 
@@ -17300,25 +17385,11 @@
       if (syncState.lastSyncedHash && stateHash(payload) === syncState.lastSyncedHash) return;
       if (payloadHash(payload) === syncState.lastPushedHash) return;
       if (syncState.pushTimer) clearTimeout(syncState.pushTimer);
-      syncState.pushTimer = setTimeout(async () => {
+            syncState.pushTimer = setTimeout(async () => {
         syncState.pushTimer = null;
         // Пока таймер тикал, содержимое могло уже уехать/приехать — сверяемся ещё раз.
         if (syncState.lastSyncedHash && stateHash(buildSyncPayload()) === syncState.lastSyncedHash) return;
-        // Перед тем как затирать облако своей версией, проверяем: не появилось ли там
-        // чего-то новее (другой браузер, телефон, ассистент). Молча ничего не теряем.
-        try {
-                    const fresh = await fetchRemoteState();
-          const freshHash = fresh ? stateHash(fresh) : '';
-          if (freshHash && syncState.lastSyncedHash && freshHash !== syncState.lastSyncedHash) {
-            syncState.error = 'Пока вы работали, в облаке появились другие правки. '
-              + 'Нажмите «Взять из облака» или «Отправить в облако» — что главнее.';
-            renderSyncPanel();
-            return;
-          }
-        } catch (error) {
-          console.warn('не удалось проверить облако перед отправкой:', error);
-        }
-        syncNow({ direction: 'push', silent: true });
+        syncNow({ direction: 'auto', silent: true });
       }, SYNC_PUSH_DELAY_MS);
     }
 
