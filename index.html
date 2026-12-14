@@ -17486,9 +17486,17 @@
         if (isTypingSomewhere()) return;
         syncNow({ direction: 'auto', silent: true });
       };
+      // Уход со страницы/в фон: не ждём дебаунса, выгружаем сразу, иначе последняя правка
+      // останется в браузере, если вкладку закрыли через пару секунд после изменения.
+      const flushPush = () => {
+        if (syncState.pushTimer) { clearTimeout(syncState.pushTimer); syncState.pushTimer = null; }
+        if (!canWriteCloud() || syncState.busy) return;
+        syncNow({ direction: 'auto', silent: true });
+      };
       window.addEventListener('focus', kick);
       window.addEventListener('online', kick);
-      document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
+      window.addEventListener('pagehide', flushPush);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); else flushPush(); });
     }
 
     // Токен можно перенести в другой браузер ссылкой: #gh=<token>&gist=<id>.
