@@ -16736,7 +16736,9 @@
 
 
 
-      lastPushedHash: null,
+            lastPushedHash: null,
+      lastSyncedHash: '',
+      ready: false,
 
 
 
@@ -16780,7 +16782,8 @@
 
 
 
-          syncState.localUpdatedAt = meta.localUpdatedAt || null;
+                    syncState.localUpdatedAt = meta.localUpdatedAt || null;
+          syncState.lastSyncedHash = meta.lastSyncedHash || '';
 
 
 
@@ -16832,11 +16835,9 @@
 
 
 
-        lastSyncAt: syncState.lastSyncAt,
-
-
-
-        localUpdatedAt: syncState.localUpdatedAt
+                lastSyncAt: syncState.lastSyncAt,
+        localUpdatedAt: syncState.localUpdatedAt,
+        lastSyncedHash: syncState.lastSyncedHash || ''
 
 
 
@@ -17030,7 +17031,10 @@
 
     async function fetchRemoteState() {
       if (!canWriteCloud()) return fetchRemoteStateAnon();
-      const response = await syncRequest('https://api.github.com/gists/' + encodeURIComponent(syncState.gistId));
+      // ?t= и no-store: GitHub отдаёт API с Cache-Control max-age=60, и браузер минуту показывал
+      // старую копию — из-за этого «внесёшь правку, а на другом устройстве ничего не меняется».
+      const response = await syncRequest('https://api.github.com/gists/' + encodeURIComponent(syncState.gistId)
+        + '?t=' + Date.now(), { cache: 'no-store' });
       if (response.status === 401) throw new Error('токен не подошёл (401): проверьте, что он действующий');
       if (response.status === 404) throw new Error('гист не найден (404): проверьте ID и право gist у токена');
       if (!response.ok) throw new Error('GitHub ответил ' + response.status);
@@ -17095,19 +17099,10 @@
 
 
 
-      if (response.status === 401) throw new Error('токен не подошёл (401)');
-
-
-
+            if (response.status === 401) throw new Error('токен не подошёл (401)');
       if (response.status === 404) throw new Error('гист не найден или у токена нет права gist (404)');
-
-
-
       if (!response.ok) throw new Error('GitHub ответил ' + response.status);
-
-
-
-      return true;
+      return response.json().catch(() => null);
 
 
 
@@ -17156,6 +17151,16 @@
 
 
     // Отпечаток содержимого без метки времени: им сравниваем «это те же данные или другие».
+    function hashString(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i += 1) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(36);
+    }
+
+    // Отпечаток содержимого без метки времени: им сравниваем «это те же данные или другие».
     function stateFingerprint(payload) {
       if (!payload) return '';
       return JSON.stringify({
@@ -17163,11 +17168,14 @@
         projects: payload.projects || [],
         tasks: payload.tasks || [],
         timeEntries: payload.timeEntries || [],
-        activeTimer: payload.activeTimer || null,
-        selectedProjectId: payload.selectedProjectId || null,
-        selectedWeekStart: payload.selectedWeekStart || null
+                activeTimer: payload.activeTimer || null
       });
     }
+
+    function stateHash(payload) {
+      return hashString(stateFingerprint(payload));
+    }
+
 
     function decideSyncDirection(remote, mode) {
       if (mode === 'pull') return 'pull';
@@ -17176,8 +17184,19 @@
       const remoteAt = remote && remote.updatedAt ? Date.parse(remote.updatedAt) : null;
       const lastAt = syncState.lastSyncAt ? Date.parse(syncState.lastSyncAt) : null;
       if (!remoteAt) return localHasData() ? (canPush ? 'push' : 'no-token') : 'none';
-      // Данные те же, отличается только метка времени — делать нечего.
+            // Данные те же, отличается только метка времени — делать нечего.
       if (stateFingerprint(remote) === stateFingerprint(buildSyncPayload())) return 'none';
+      // В облаке ровно то, что мы сами туда положили: значит изменено только здесь.
+      // GitHub ставит updated_at на пару секунд позже нашей метки, из-за этого раньше
+      // каждая правка после пуша выглядела как «конфликт».
+            if (syncState.lastSyncedHash && stateHash(remote) === syncState.lastSyncedHash) {
+        return canPush ? 'push' : 'no-token';
+      }
+      // Здесь ничего не меняли с последней синхронизации — значит в облаке чужая (свежая) правка,
+      // её и берём. Раньше такие устройства упирались в «конфликт» и стояли на старых данных.
+      if (syncState.lastSyncedHash && stateHash(buildSyncPayload()) === syncState.lastSyncedHash) {
+        return 'pull';
+      }
       if (!localHasData()) return 'pull';                 // новое устройство или новая учётка
       if (!lastAt) return canPush ? 'push' : 'no-token';  // ни разу не синхронизировались — наша копия главная
       if (remoteAt > lastAt) return 'conflict';
@@ -17219,30 +17238,33 @@
           if (!remote) {
             syncState.error = 'В облаке пока нет данных — сначала отправьте их с устройства, где они есть.';
           } else {
-            applyRemoteState(remote);
+                        applyRemoteState(remote);
             syncState.lastSyncAt = remote.updatedAt || new Date().toISOString();
             syncState.lastResult = 'Взято из облака';
             syncState.lastPushedHash = payloadHash(buildSyncPayload());
+            syncState.lastSyncedHash = stateHash(remote);
           }
-        } else if (direction === 'none') {
+                } else if (direction === 'none') {
           syncState.lastPushedHash = payloadHash(buildSyncPayload());
+          syncState.lastSyncedHash = stateHash(remote || buildSyncPayload());
           syncState.lastResult = 'Уже синхронно';
         } else {
           const payload = buildSyncPayload();
-          if (mode !== 'push') {
+                    if (mode !== 'push') {
             const fresh = await fetchRemoteState();
-            const freshAt = fresh && fresh.updatedAt ? Date.parse(fresh.updatedAt) : null;
-            const lastAt = syncState.lastSyncAt ? Date.parse(syncState.lastSyncAt) : null;
-            if (freshAt && lastAt && freshAt > lastAt) {
+            const freshHash = fresh ? stateHash(fresh) : '';
+            if (freshHash && syncState.lastSyncedHash && freshHash !== syncState.lastSyncedHash) {
               syncState.error = 'Пока вы работали, в облаке появились другие правки. '
                 + 'Нажмите «Взять из облака» или «Отправить в облако» — что главнее.';
               renderSyncPanel();
               return;
             }
           }
-          await pushRemoteState(payload);
+                    const pushed = await pushRemoteState(payload);
+          const serverAt = pushed && pushed.updated_at ? pushed.updated_at : null;
           syncState.lastPushedHash = payloadHash(payload);
-          syncState.lastSyncAt = payload.updatedAt || new Date().toISOString();
+          syncState.lastSyncAt = serverAt || payload.updatedAt || new Date().toISOString();
+          syncState.lastSyncedHash = stateHash(payload);
           syncState.lastResult = 'Отправлено в облако';
         }
         saveSyncConfig();
@@ -17251,7 +17273,13 @@
         syncState.error = String(error && error.message ? error.message : error);
       } finally {
         syncState.busy = false;
+        syncState.ready = true;
         renderSyncPanel();
+        // Правки, сделанные до первой синхронизации, досылаем после неё.
+        if (canWriteCloud() && syncState.lastSyncedHash
+            && stateHash(buildSyncPayload()) !== syncState.lastSyncedHash) {
+          scheduleSyncPush();
+        }
       }
     }
 
@@ -17264,18 +17292,24 @@
 
     function scheduleSyncPush() {
       if (!canWriteCloud() || syncState.applyingRemote) return;
-      const hash = payloadHash(buildSyncPayload());
-      if (hash === syncState.lastPushedHash) return;
+      // До первой синхронизации состояниe ещё не сверено с облаком — pushed ничего не планируем,
+      // иначе пустая копия уезжает в облако раньше, чем приедет свежая.
+      if (!syncState.ready) return;
+      const payload = buildSyncPayload();
+      // Содержимое уже лежит в облаке (например, только что подтянули) — не гоняем туда-обратно.
+      if (syncState.lastSyncedHash && stateHash(payload) === syncState.lastSyncedHash) return;
+      if (payloadHash(payload) === syncState.lastPushedHash) return;
       if (syncState.pushTimer) clearTimeout(syncState.pushTimer);
       syncState.pushTimer = setTimeout(async () => {
         syncState.pushTimer = null;
+        // Пока таймер тикал, содержимое могло уже уехать/приехать — сверяемся ещё раз.
+        if (syncState.lastSyncedHash && stateHash(buildSyncPayload()) === syncState.lastSyncedHash) return;
         // Перед тем как затирать облако своей версией, проверяем: не появилось ли там
         // чего-то новее (другой браузер, телефон, ассистент). Молча ничего не теряем.
         try {
-          const fresh = await fetchRemoteState();
-          const freshAt = fresh && fresh.updatedAt ? Date.parse(fresh.updatedAt) : null;
-          const lastSyncAt = syncState.lastSyncAt ? Date.parse(syncState.lastSyncAt) : null;
-          if (freshAt && lastSyncAt && freshAt > lastSyncAt) {
+                    const fresh = await fetchRemoteState();
+          const freshHash = fresh ? stateHash(fresh) : '';
+          if (freshHash && syncState.lastSyncedHash && freshHash !== syncState.lastSyncedHash) {
             syncState.error = 'Пока вы работали, в облаке появились другие правки. '
               + 'Нажмите «Взять из облака» или «Отправить в облако» — что главнее.';
             renderSyncPanel();
