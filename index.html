@@ -16905,7 +16905,9 @@
 
 
 
-                activeTimer: deepClone(state.activeTimer),
+                        // Таймер живёт только на этом устройстве: иначе второе устройство возвращает его
+        // обратно после остановки и каждая остановка плодит запись времени.
+        activeTimer: null,
         selectedProjectId: state.selectedProjectId,
         selectedWeekStart: state.selectedWeekStart,
         deletions: deepClone(state.deletions || [])
@@ -17125,7 +17127,7 @@
         state.projects = alive(Array.isArray(remote.projects) ? remote.projects : []);
         state.tasks = alive(Array.isArray(remote.tasks) ? remote.tasks : []);
         state.timeEntries = alive(Array.isArray(remote.timeEntries) ? remote.timeEntries : []);
-        state.activeTimer = remote.activeTimer && typeof remote.activeTimer === 'object' ? remote.activeTimer : null;
+                // state.activeTimer не трогаем — он относится к этому устройству
         state.selectedProjectId = remote.selectedProjectId || state.projects[0]?.id || null;
         state.selectedWeekStart = remote.selectedWeekStart || state.selectedWeekStart;
         state.editingTaskId = null;
@@ -17165,8 +17167,7 @@
         projects: payload.projects || [],
         tasks: payload.tasks || [],
         timeEntries: payload.timeEntries || [],
-                        activeTimer: payload.activeTimer || null,
-        deletions: (payload.deletions || []).map(item => item.id).sort()
+                                deletions: (payload.deletions || []).map(item => item.id).sort()
       });
     }
 
@@ -17257,8 +17258,7 @@
         if (tags.some(existing => existing.toLowerCase() === tag.toLowerCase())) return;
         tags.push(tag);
       });
-      const timerA = Date.parse((la.activeTimer && la.activeTimer.startedAt) || '') || 0;
-      const timerB = Date.parse((lb.activeTimer && lb.activeTimer.startedAt) || '') || 0;
+            // таймер не сливаем: он локальный
       return {
         app: 'artem-timetracker',
         version: 3,
@@ -17272,7 +17272,7 @@
         tasks: dropDeleted(mergeList(la.tasks, lb.tasks)),
         timeEntries: dropDeleted(mergeList(la.timeEntries, lb.timeEntries)),
         deletions,
-        activeTimer: timerB > timerA ? (lb.activeTimer || null) : (la.activeTimer || null),
+                activeTimer: null,
         selectedProjectId: la.selectedProjectId || lb.selectedProjectId || null,
         selectedWeekStart: la.selectedWeekStart || lb.selectedWeekStart || null
       };
